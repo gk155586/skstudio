@@ -1,47 +1,15 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sseHub } from "@/app/lib/sse";
 import { atomicDb } from "@/app/lib/db";
-import { verifyJWT } from "@/app/lib/jwt";
+import { requireAdminSession } from "@/app/lib/session";
+import { STUDIO_INFO } from "@/app/lib/config";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-function getMessages() {
-  return atomicDb.readJson("messages.json", []);
-}
-
-async function saveMessages(messages: any) {
-  return await atomicDb.writeJson("messages.json", messages);
-}
-
-async function verifyAdminAuth() {
-  const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("sk_session_jwt");
-  const sessionCookie = cookieStore.get("sk_session");
-
-  if (jwtCookie?.value) {
-    const payload: any = await verifyJWT(jwtCookie.value);
-    if (payload && (payload.role === "admin" || payload.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-      return payload;
-    }
-  }
-
-  if (sessionCookie?.value) {
-    try {
-      const session = JSON.parse(sessionCookie.value);
-      if (session && (session.role === "admin" || session.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-        return session;
-      }
-    } catch {}
-  }
-
-  return null;
-}
-
 export async function GET(request: Request) {
   try {
-    const session = await verifyAdminAuth();
+    const session = await requireAdminSession();
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized: Admin session required" }, { status: 401 });
     }
@@ -50,7 +18,7 @@ export async function GET(request: Request) {
     const markRead = searchParams.get("markRead") === "true";
     const targetEmail = (searchParams.get("email") || "").toLowerCase().trim();
 
-    const messages = getMessages();
+    const messages = atomicDb.readJson("messages.json", []);
 
     if (markRead && targetEmail) {
       let updated = false;
@@ -64,19 +32,19 @@ export async function GET(request: Request) {
       });
 
       if (updated) {
-        await saveMessages(messages);
+        await atomicDb.writeJson("messages.json", messages);
       }
     }
 
     return NextResponse.json({ success: true, messages });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const session = await verifyAdminAuth();
+    const session = await requireAdminSession();
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized: Admin session required" }, { status: 401 });
     }
@@ -84,32 +52,31 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { recipientEmail, recipientPhone, recipientName, messageText } = body;
 
-    if (!messageText || !messageText.trim() || !recipientEmail) {
+    if (!messageText || !String(messageText).trim() || !recipientEmail) {
       return NextResponse.json({ success: false, message: "Recipient email and message text are required" }, { status: 400 });
     }
 
-    const messages = getMessages();
+    const messages = atomicDb.readJson("messages.json", []);
 
     const newMessage = {
       id: "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
       channel: "platform",
       sender: "admin",
       senderName: session.name || "SK Studio Admin",
-      senderEmail: session.email || "skstudiopune@gmail.com",
-      recipientEmail: recipientEmail.trim(),
+      senderEmail: session.email || STUDIO_INFO.email,
+      recipientEmail: String(recipientEmail).trim(),
       recipientPhone: recipientPhone || "",
       recipientName: recipientName || "Client",
-      body: messageText.trim(),
+      body: String(messageText).trim(),
       timestamp: new Date().toISOString(),
       status: "delivered",
       isRead: false,
     };
 
     messages.push(newMessage);
-    const success = await saveMessages(messages);
+    const success = await atomicDb.writeJson("messages.json", messages);
 
     if (success) {
-      // Trigger SSE broadcaster to update client and admin panels in real-time
       sseHub.broadcast("message_received", newMessage);
       sseHub.broadcast("data_changed", { type: "message_received", data: newMessage });
       return NextResponse.json({

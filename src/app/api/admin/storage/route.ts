@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
+import { requireAdminSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -29,30 +29,13 @@ function getDirSize(dirPath: string): number {
 
 export async function GET() {
   try {
-    // 1. Verify Admin Session Cookie
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("sk_session");
-    
-    if (!sessionCookie?.value) {
+    const session = await requireAdminSession();
+    if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    let session;
-    try {
-      session = JSON.parse(sessionCookie.value);
-    } catch {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
-    }
-
-    if (session.role !== "admin") {
-      return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-    }
-
-    // 2. Scan Storage folder size
     const usedBytes = getDirSize(UPLOADS_DIR);
-    
-    // Set a total simulated allocation of 50 GB
-    const totalBytes = 50000 * 1024 * 1024 * 1024 * 1024;
+    const totalBytes = 50 * 1024 * 1024 * 1024; // 50 GB allocation
     const remainingBytes = Math.max(0, totalBytes - usedBytes);
     const percentageUsed = parseFloat(((usedBytes / totalBytes) * 100).toFixed(4));
 
@@ -61,7 +44,7 @@ export async function GET() {
       totalBytes,
       usedBytes,
       remainingBytes,
-      percentageUsed
+      percentageUsed,
     });
   } catch (error) {
     console.error("Storage scan failed:", error);

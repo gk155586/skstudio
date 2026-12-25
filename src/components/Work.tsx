@@ -185,7 +185,7 @@ export default function Work() {
                   
                   {/* Decorative huge background number for editorial look */}
                   <div className="absolute -top-16 -left-8 md:-left-12 text-[150px] font-black text-[var(--accent)] opacity-[0.03] font-display pointer-events-none select-none z-0 transition-transform duration-700 group-hover:-translate-y-4 group-hover:opacity-[0.08]">
-                    0{idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </div>
 
                   {/* Image Container */}

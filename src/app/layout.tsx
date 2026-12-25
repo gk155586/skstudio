@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Poppins, Teko } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import { SITE_URL, STUDIO_INFO } from "@/app/lib/config";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-display",
@@ -28,32 +29,33 @@ const teko = Teko({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://skstudio.store"),
-  title: {
-    default: "SK Photo Studio | Professional Photography Studio in Pune",
-    template: "%s | SK Photo Studio Pune"
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
   },
-  description: "SK Photo Studio is Pune's premier professional photography studio specializing in cinematic wedding photography, maternity portraits (indoor & outdoor), newborn & baby shoots, and luxury handcrafted photo frames.",
+  title: {
+    default: "SK Photo Studio Pune | Wedding, Maternity, Baby & Newborn Photography",
+    template: "%s | SK Photo Studio Pune",
+  },
+  description:
+    "SK Photo Studio is Pune's premier professional photography studio in Bhosari specializing in cinematic wedding photography, maternity portraits (indoor & outdoor), newborn & baby shoots, and luxury handcrafted photo frames.",
   keywords: [
-    "best photo studio",
-    "photo studio near me",
-    "best photo studio near me",
-    "photo studio in pune",
     "best photo studio in pune",
-    "photo studio near me in pune",
-    "SK Studio",
-    "SK Studio Pune",
-    "SK Photo Studio",
+    "photo studio near me",
+    "photo studio in bhosari pune",
     "SK Photo Studio Pune",
-    "skstudio.store",
-    "maternity photoshoot studio near me",
-    "wedding photographer near me",
-    "baby shoot studio near me",
-    "pre wedding shoot near me",
-    "photo framing shop near me"
+    "SK Studio Pune",
+    "maternity photoshoot pune",
+    "maternity photography studio pune",
+    "newborn baby photoshoot pune",
+    "baby photoshoot in pune",
+    "pre wedding photographer pune",
+    "candid wedding photographer pune",
+    "custom photo frames pune",
   ],
-  authors: [{ name: "SK Photo Studio Pune", url: "https://skstudio.store" }],
-  creator: "SK Photo Studio Pune",
+  authors: [{ name: STUDIO_INFO.name, url: SITE_URL }],
+  creator: STUDIO_INFO.name,
+  publisher: STUDIO_INFO.name,
   icons: {
     icon: [
       { url: "/icon.png", sizes: "512x512", type: "image/png" },
@@ -62,25 +64,24 @@ export const metadata: Metadata = {
       { url: "/favicon.ico", sizes: "any" },
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/icon.png",
   },
   openGraph: {
-    title: "SK Photo Studio | Professional Photography Studio in Pune",
-    description: "Best photo studio near me in Pune. Premium professional photography for weddings, maternity, baby shoots, and custom frames.",
+    title: "SK Photo Studio Pune | Wedding, Maternity, Baby & Newborn Photography",
+    description:
+      "Premier photography studio in Pune for cinematic weddings, luxury maternity gown shoots, certified-safe newborn & baby sessions, and handcrafted photo frames.",
     type: "website",
-    url: "https://skstudio.store",
-    siteName: "SK Photo Studio Pune",
+    url: SITE_URL,
+    siteName: STUDIO_INFO.name,
     locale: "en_IN",
-    images: [{ url: "/icon.png", width: 512, height: 512, alt: "SK Studio Pune Camera Logo" }],
+    images: [{ url: "/images/hero-desktop.jpg", width: 1200, height: 630, alt: "SK Photo Studio Pune" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SK Photo Studio | Professional Photography Studio in Pune",
-    description: "Best photo studio near me in Pune for weddings, maternity, and baby shoots.",
-    images: ["/icon.png"],
+    title: "SK Photo Studio Pune | Professional Photography Studio",
+    description: "Cinematic weddings, luxury maternity portraits, newborn & baby shoots, and custom photo frames in Pune.",
+    images: ["/images/hero-desktop.jpg"],
   },
   robots: {
     index: true,
@@ -96,43 +97,73 @@ export const metadata: Metadata = {
 
 const jsonLdData = {
   "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "Photographer"],
-  "name": "SK Photo Studio Pune",
-  "alternateName": ["SK Studio", "SK Studio Pune", "SK Photo Studio", "SKStudio", "Best Photo Studio Near Me"],
-  "url": "https://skstudio.store",
-  "logo": "https://skstudio.store/icon.png",
-  "image": "https://skstudio.store/icon.png",
-  "description": "Best photo studio near me in Pune. SK Photo Studio Pune specializes in cinematic weddings, maternity portraits, baby shoots, and luxury photo frames.",
-  "telephone": "+919307112119",
-  "email": "ganeshkalapadgk@gmail.com",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "SK Photo Studio, Pune",
-    "addressLocality": "Pune",
-    "addressRegion": "Maharashtra",
-    "postalCode": "411001",
-    "addressCountry": "IN"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 18.5204,
-    "longitude": 73.8567
-  },
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    "opens": "09:00",
-    "closes": "21:00"
-  },
-  "sameAs": [
-    "https://instagram.com/skstudiopune"
+  "@graph": [
+    {
+      "@type": ["LocalBusiness", "Photographer"],
+      "@id": `${SITE_URL}/#organization`,
+      name: STUDIO_INFO.name,
+      alternateName: ["SK Studio", "SK Studio Pune", "SK Photo Studio", "SKStudio"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.png`,
+      image: `${SITE_URL}/images/hero-desktop.jpg`,
+      description:
+        "SK Photo Studio Pune specializes in cinematic wedding photography, indoor & outdoor maternity portraits, certified-safe newborn & baby shoots, and handcrafted photo frames in Bhosari, Pune.",
+      telephone: "+919307112119",
+      email: STUDIO_INFO.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Sakubai Gawali Gardan, Shriram Colony, Bhosari",
+        addressLocality: "Pune",
+        addressRegion: "Maharashtra",
+        postalCode: "411039",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: STUDIO_INFO.geo.latitude,
+        longitude: STUDIO_INFO.geo.longitude,
+      },
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: "09:00",
+        closes: "20:00",
+      },
+      areaServed: ["Pune", "Pimpri-Chinchwad", "Bhosari", "Lonavala", "Maharashtra"],
+      sameAs: [STUDIO_INFO.instagram, STUDIO_INFO.youtube, STUDIO_INFO.facebook],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "5.0",
+        reviewCount: "1400",
+      },
+      priceRange: "₹₹",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Photography & Framing Services",
+        itemListElement: [
+          { "@type": "Offer", itemOffered: { "@type": "Service", name: "Wedding & Pre-Wedding Photography" } },
+          { "@type": "Offer", itemOffered: { "@type": "Service", name: "Maternity Portraits (Indoor & Outdoor)" } },
+          { "@type": "Offer", itemOffered: { "@type": "Service", name: "Baby & Newborn Photography" } },
+          { "@type": "Offer", itemOffered: { "@type": "Service", name: "Custom Handcrafted Photo Frames" } },
+        ],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: STUDIO_INFO.name,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/photo-frames?search={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
   ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "5.0",
-    "reviewCount": "1200"
-  },
-  "priceRange": "₹₹"
 };
 
 export default function RootLayout({

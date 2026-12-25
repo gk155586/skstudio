@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sseHub } from "@/app/lib/sse";
 import { atomicDb } from "@/app/lib/db";
 import { backgroundQueue } from "@/app/lib/queue";
-import { verifyJWT } from "@/app/lib/jwt";
+import { requireAdminSession } from "@/app/lib/session";
+import { normalizeUsers } from "@/app/lib/users";
+import { PRIMARY_ADMIN_EMAIL } from "@/app/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -12,57 +13,30 @@ function readJsonFile(filename: string, defaultVal: any) {
 }
 
 async function writeJsonFile(filename: string, content: any): Promise<boolean> {
-  return await atomicDb.writeJson(filename, content);
+  return atomicDb.writeJson(filename, content);
 }
 
 function logAuditTrail(userEmail: string, action: string, details: any) {
   backgroundQueue.push(async () => {
     const logs = atomicDb.readJson("audit_logs.json", []);
-    const newLog = {
+    logs.push({
       id: "audit-" + Date.now(),
       userEmail,
       action,
       details,
-      timestamp: new Date().toISOString()
-    };
-    logs.push(newLog);
+      timestamp: new Date().toISOString(),
+    });
     await atomicDb.writeJson("audit_logs.json", logs);
   });
 }
 
-async function verifyAdminAuth() {
-  const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("sk_session_jwt");
-  const sessionCookie = cookieStore.get("sk_session");
-
-  if (jwtCookie?.value) {
-    const payload: any = await verifyJWT(jwtCookie.value);
-    if (payload && (payload.role === "admin" || payload.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-      return payload;
-    }
-  }
-
-  if (sessionCookie?.value) {
-    try {
-      const session = JSON.parse(sessionCookie.value);
-      if (session && (session.role === "admin" || session.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-        return session;
-      }
-    } catch {}
-  }
-
-  return null;
-}
-
 export async function POST(request: Request) {
   try {
-    // 1. Verify Admin Session
-    const session = await verifyAdminAuth();
+    const session = await requireAdminSession();
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Parse Request
     const body = await request.json();
     const { action, data } = body;
 
@@ -74,7 +48,7 @@ export async function POST(request: Request) {
     let message = "";
     let updatedPayload: any = null;
 
-    const normAction = (action || "").toLowerCase().trim();
+    const normAction = String(action || "").toLowerCase().trim();
 
     switch (normAction) {
       case "update_booking": {
@@ -91,12 +65,11 @@ export async function POST(request: Request) {
             price,
             advancePaid,
             balanceDue,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
           };
           success = await writeJsonFile("bookings.json", bookings);
           updatedPayload = bookings[idx];
 
-          // Synchronize linked enquiry in real-time
           const enquiries = readJsonFile("enquiries.json", []);
           let enqModified = false;
           enquiries.forEach((e: any) => {
@@ -120,7 +93,32 @@ export async function POST(request: Request) {
           message = "Booking updated successfully";
           logAuditTrail(session.email, "UPDATE_BOOKING", { bookingId: data.id, fields: Object.keys(data) });
         } else {
-          message = "Booking not found";
+          // Support creating a brand-new booking from Admin BookingsView
+          const price = Number(data.price) || 0;
+          const advancePaid = Number(data.advancePaid) || 0;
+          const balanceDue = Math.max(0, price - advancePaid);
+          const newBooking = {
+            id: data.id || `bk-${Date.now()}`,
+            user_id: data.user_id || "admin_created",
+            name: data.name || "Client",
+            email: data.email || "",
+            phone: data.phone || "",
+            service: data.service || "Photography Session",
+            date: data.date || new Date().toISOString().split("T")[0],
+            message: data.message || "",
+            photographer: data.photographer || "Unassigned",
+            status: data.status || "confirmed",
+            price,
+            advancePaid,
+            balanceDue,
+            createdAt: data.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          bookings.unshift(newBooking);
+          success = await writeJsonFile("bookings.json", bookings);
+          updatedPayload = newBooking;
+          message = "New booking created successfully";
+          logAuditTrail(session.email, "CREATE_BOOKING", { bookingId: newBooking.id });
         }
         break;
       }
@@ -171,12 +169,11 @@ export async function POST(request: Request) {
           enquiries[idx] = {
             ...enquiries[idx],
             ...data,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
           };
           success = await writeJsonFile("enquiries.json", enquiries);
           updatedPayload = enquiries[idx];
 
-          // Synchronize linked booking in real-time
           if (data.status) {
             const bookings = readJsonFile("bookings.json", []);
             let bookingModified = false;
@@ -200,22 +197,18 @@ export async function POST(request: Request) {
           logAuditTrail(session.email, "UPDATE_ENQUIRY", { enquiryId: data.id, status: data.status });
           sseHub.broadcast("data_changed", { type: "update_enquiry", data: updatedPayload });
         } else {
-          if (data.id === "new" || !data.id) {
-            const newEnq = {
-              id: "enq-" + Date.now(),
-              ...data,
-              createdAt: new Date().toISOString(),
-              status: data.status || "New"
-            };
-            enquiries.push(newEnq);
-            success = await writeJsonFile("enquiries.json", enquiries);
-            updatedPayload = newEnq;
-            message = "New enquiry captured";
-            logAuditTrail(session.email, "CREATE_ENQUIRY", { enquiryId: newEnq.id });
-            sseHub.broadcast("data_changed", { type: "create_enquiry", data: updatedPayload });
-          } else {
-            message = "Enquiry not found";
-          }
+          const newEnq = {
+            id: data.id && data.id !== "new" ? data.id : "enq-" + Date.now(),
+            ...data,
+            createdAt: data.createdAt || new Date().toISOString(),
+            status: data.status || "New",
+          };
+          enquiries.unshift(newEnq);
+          success = await writeJsonFile("enquiries.json", enquiries);
+          updatedPayload = newEnq;
+          message = "New enquiry captured";
+          logAuditTrail(session.email, "CREATE_ENQUIRY", { enquiryId: newEnq.id });
+          sseHub.broadcast("data_changed", { type: "create_enquiry", data: updatedPayload });
         }
         break;
       }
@@ -229,7 +222,6 @@ export async function POST(request: Request) {
 
         let modified = false;
 
-        // 1. Check and mark in enquiries.json
         enquiries.forEach((e: any) => {
           if (
             e.id === targetId ||
@@ -244,7 +236,6 @@ export async function POST(request: Request) {
           }
         });
 
-        // 2. Check and mark in bookings.json (for session bookings appearing in enquiries)
         bookings.forEach((b: any) => {
           if (b.id === targetId || b.id === rawBookingId) {
             b.isDeleted = true;
@@ -272,7 +263,7 @@ export async function POST(request: Request) {
         const enqIdx = enquiries.findIndex((e: any) => e.id === data.enquiryId);
         if (enqIdx !== -1) {
           const enq = enquiries[enqIdx];
-          
+
           const bookings = readJsonFile("bookings.json", []);
           const clientName = enq.name || enq.customerName || "Client";
           const clientEmail = enq.email || enq.customerEmail || "";
@@ -286,7 +277,6 @@ export async function POST(request: Request) {
           const photographer = data.photographer || "Unassigned";
 
           let targetBooking: any;
-          // Check if there is already a booking tied to this enquiry (e.g. from Book a Session)
           const existingBookingIdx = enq.bookingId ? bookings.findIndex((b: any) => b.id === enq.bookingId) : -1;
           if (existingBookingIdx !== -1) {
             bookings[existingBookingIdx] = {
@@ -301,7 +291,7 @@ export async function POST(request: Request) {
               price,
               advancePaid: advance,
               balanceDue: balance,
-              updatedAt: new Date().toISOString()
+              updatedAt: new Date().toISOString(),
             };
             targetBooking = bookings[existingBookingIdx];
           } else {
@@ -319,7 +309,7 @@ export async function POST(request: Request) {
               photographer,
               price,
               advancePaid: advance,
-              balanceDue: balance
+              balanceDue: balance,
             };
             bookings.push(targetBooking);
           }
@@ -330,7 +320,7 @@ export async function POST(request: Request) {
 
           const bSuccess = await writeJsonFile("bookings.json", bookings);
           const eSuccess = await writeJsonFile("enquiries.json", enquiries);
-          
+
           success = bSuccess && eSuccess;
           updatedPayload = targetBooking;
           message = "Enquiry successfully converted to confirmed booking";
@@ -362,7 +352,7 @@ export async function POST(request: Request) {
             comment: data.comment || "",
             service: data.service || "General",
             status: data.status || "approved",
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
           };
           reviews.push(newReview);
           success = await writeJsonFile("reviews.json", reviews);
@@ -375,14 +365,14 @@ export async function POST(request: Request) {
 
       case "manage_coupon": {
         const coupons = readJsonFile("coupons.json", []);
-        if (data.action === "add") {
+        if (data.action === "add" && data.code) {
           const newCoupon = {
-            id: "coupon-" + data.code.toLowerCase(),
-            code: data.code.trim().toUpperCase(),
+            id: "coupon-" + String(data.code).toLowerCase(),
+            code: String(data.code).trim().toUpperCase(),
             type: data.type || "percentage",
             value: parseFloat(data.value) || 0,
             minPurchase: parseFloat(data.minPurchase) || 0,
-            isActive: true
+            isActive: true,
           };
           coupons.push(newCoupon);
           success = await writeJsonFile("coupons.json", coupons);
@@ -419,7 +409,7 @@ export async function POST(request: Request) {
         const content = readJsonFile("content.json", {});
         if (!content.navigation) content.navigation = {};
         if (!content.contact) content.contact = {};
-        
+
         content.navigation.logoText1 = data.studioName || content.navigation.logoText1;
         content.contact.address = data.address || content.contact.address;
         content.contact.phone = data.phone || content.contact.phone;
@@ -448,9 +438,9 @@ export async function POST(request: Request) {
         if (!content.crew) {
           content.crew = ["Ganesh SK", "Sunil K", "Rohit P"];
         }
-        
+
         if (data.action === "add") {
-          const newName = data.name.trim();
+          const newName = String(data.name || "").trim();
           if (newName && !content.crew.includes(newName)) {
             content.crew.push(newName);
             success = await writeJsonFile("content.json", content);
@@ -461,13 +451,12 @@ export async function POST(request: Request) {
             message = "Crew member already exists or empty name";
           }
         } else if (data.action === "update") {
-          const oldName = data.oldName.trim();
-          const newName = data.newName.trim();
+          const oldName = String(data.oldName || "").trim();
+          const newName = String(data.newName || "").trim();
           const idx = content.crew.indexOf(oldName);
           if (idx !== -1 && newName && !content.crew.includes(newName)) {
             content.crew[idx] = newName;
-            
-            // Also update any bookings/enquiries referencing this crew!
+
             const bookings = readJsonFile("bookings.json", []);
             bookings.forEach((b: any) => {
               if (b.photographer === oldName) b.photographer = newName;
@@ -488,7 +477,7 @@ export async function POST(request: Request) {
             message = "Crew name invalid or already exists";
           }
         } else if (data.action === "delete") {
-          const nameToDelete = data.name.trim();
+          const nameToDelete = String(data.name || "").trim();
           content.crew = content.crew.filter((c: string) => c !== nameToDelete);
           success = await writeJsonFile("content.json", content);
           updatedPayload = content.crew;
@@ -503,30 +492,16 @@ export async function POST(request: Request) {
       case "toggle_user":
       case "suspend_user":
       case "update_user_status": {
-        const usersRaw = readJsonFile("users.json", {});
-        const users: Record<string, any> = {};
-        if (Array.isArray(usersRaw)) {
-          usersRaw.forEach((u: any, idx: number) => {
-            if (u && (u.id || u.email)) {
-              users[u.id || u.email] = u;
-            } else if (u) {
-              users[`user_${idx}`] = u;
-            }
-          });
-        } else if (usersRaw && typeof usersRaw === "object") {
-          Object.assign(users, usersRaw);
-        }
-
-        const targetId = (data.id || data.email || "").toLowerCase();
+        const users = normalizeUsers(readJsonFile("users.json", {}));
+        const targetId = String(data.id || data.email || "").toLowerCase();
         let userEntry = Object.entries(users).find(
-          ([key, u]: [string, any]) =>
+          ([key, u]) =>
             key.toLowerCase() === targetId ||
             (u.email || "").toLowerCase() === targetId ||
             (u.id || "").toLowerCase() === targetId
         );
 
         if (!userEntry) {
-          // Fallback: create record if user in list was from bookings/enquiries
           const newKey = data.id || `user_${Date.now()}`;
           users[newKey] = {
             id: newKey,
@@ -535,44 +510,40 @@ export async function POST(request: Request) {
             phone: data.phone || data.mobile || "",
             role: "user",
             isActive: data.isActive !== undefined ? data.isActive : true,
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
           };
           userEntry = [newKey, users[newKey]];
         }
 
         const [matchedKey, existingUser] = userEntry;
+        // Never allow overwriting password hash or elevating arbitrary accounts to admin
+        const { password: _ignoredPassword, role: requestedRole, ...safeUpdates } = data;
+        const nextRole =
+          matchedKey === "admin" || existingUser.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
+            ? "admin"
+            : existingUser.role || "user";
+
         users[matchedKey] = {
           ...existingUser,
-          ...data,
-          updatedAt: new Date().toISOString()
+          ...safeUpdates,
+          role: requestedRole && nextRole === "admin" ? "admin" : nextRole,
+          updatedAt: new Date().toISOString(),
         };
         success = await writeJsonFile("users.json", users);
-        updatedPayload = users[matchedKey];
+        const { password: _p, ...sanitized } = users[matchedKey];
+        updatedPayload = sanitized;
         message = "User account status updated successfully";
-        logAuditTrail(session.email, "UPDATE_USER", { userId: matchedKey, fields: Object.keys(data) });
+        logAuditTrail(session.email, "UPDATE_USER", { userId: matchedKey, fields: Object.keys(safeUpdates) });
         break;
       }
 
       case "delete_user":
       case "user_delete":
       case "remove_user": {
-        const usersRaw = readJsonFile("users.json", {});
-        const users: Record<string, any> = {};
-        if (Array.isArray(usersRaw)) {
-          usersRaw.forEach((u: any, idx: number) => {
-            if (u && (u.id || u.email)) {
-              users[u.id || u.email] = u;
-            } else if (u) {
-              users[`user_${idx}`] = u;
-            }
-          });
-        } else if (usersRaw && typeof usersRaw === "object") {
-          Object.assign(users, usersRaw);
-        }
-
-        const targetId = (data.id || data.email || "").toLowerCase();
+        const users = normalizeUsers(readJsonFile("users.json", {}));
+        const targetId = String(data.id || data.email || "").toLowerCase();
         const userEntries = Object.entries(users).filter(
-          ([key, u]: [string, any]) =>
+          ([key, u]) =>
             key.toLowerCase() === targetId ||
             (u.email || "").toLowerCase() === targetId ||
             (u.id || "").toLowerCase() === targetId
@@ -591,7 +562,6 @@ export async function POST(request: Request) {
 
             success = await writeJsonFile("users.json", users);
 
-            // Also clean up any message threads associated with deleted user
             if (targetEmail) {
               const messages = readJsonFile("messages.json", []);
               const cleanedMsgs = messages.filter(
@@ -607,7 +577,6 @@ export async function POST(request: Request) {
             logAuditTrail(session.email, "DELETE_USER", { userId: targetId });
           }
         } else {
-          // Clean fallback if target email was passed
           if (targetId && targetId !== "admin") {
             const messages = readJsonFile("messages.json", []);
             const cleanedMsgs = messages.filter(
@@ -626,7 +595,7 @@ export async function POST(request: Request) {
 
       case "delete_message_thread":
       case "delete_chat": {
-        const targetEmail = (data.email || data.id || "").toLowerCase().trim();
+        const targetEmail = String(data.email || data.id || "").toLowerCase().trim();
         if (targetEmail) {
           const messages = readJsonFile("messages.json", []);
           const cleanedMsgs = messages.filter(
@@ -652,11 +621,10 @@ export async function POST(request: Request) {
     }
 
     if (success) {
-      // 3. Broadcast Event to All Open SSE Client Connections
       sseHub.broadcast("data_changed", { action, data: updatedPayload });
       return NextResponse.json({ success: true, message, data: updatedPayload });
     } else {
-      return NextResponse.json({ success: false, message: message || "Failed to save data changes" }, { status: 500 });
+      return NextResponse.json({ success: false, message: message || "Failed to save data changes" }, { status: 400 });
     }
   } catch (error: unknown) {
     console.error("ADMIN UPDATE API ERROR:", error);

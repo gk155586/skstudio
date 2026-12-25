@@ -18,6 +18,10 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "public/**",
+      "scratch/**",
+      "scripts/**",
+      "generate-grid.js",
     ],
   },
   {

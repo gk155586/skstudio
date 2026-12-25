@@ -2,17 +2,21 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import fs from "fs";
 import path from "path";
+import { requireAdminSession } from "@/app/lib/session";
+import { resolveInsideDir } from "@/app/lib/media";
+
+const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 function getAllFiles(dirPath: string, arrayOfFiles: string[] = []): string[] {
   if (!fs.existsSync(dirPath)) return arrayOfFiles;
   const files = fs.readdirSync(dirPath);
 
-  files.forEach(function(file) {
+  files.forEach((file) => {
     const fullPath = path.join(dirPath, file);
     if (fs.statSync(fullPath).isDirectory()) {
       arrayOfFiles = getAllFiles(fullPath, arrayOfFiles);
     } else if (/\.(jpg|jpeg|png|webp|gif)$/i.test(file)) {
-      const rel = path.relative(path.join(process.cwd(), "public"), fullPath);
+      const rel = path.relative(PUBLIC_DIR, fullPath);
       arrayOfFiles.push("/" + rel.split(path.sep).join("/"));
     }
   });
@@ -20,62 +24,72 @@ function getAllFiles(dirPath: string, arrayOfFiles: string[] = []): string[] {
   return arrayOfFiles;
 }
 
-// GET: Return all gallery images with metadata
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    const galleryDir = path.join(process.cwd(), "public", "img", "gallery");
-    const filePaths = getAllFiles(galleryDir);
-
-    const images = [];
-    for (const relUrl of filePaths) {
-      try {
-        const fullPath = path.join(process.cwd(), "public", relUrl.slice(1));
-        const buf = fs.readFileSync(fullPath);
-        const meta = await sharp(buf).metadata();
-        const parts = relUrl.split("/");
-        const category = parts[3] || "other";
-
-        images.push({
-          url: relUrl,
-          filename: path.basename(fullPath),
-          category: category,
-          width: meta.width || 0,
-          height: meta.height || 0,
-          aspectRatio: meta.width && meta.height ? (meta.width / meta.height).toFixed(2) : "1",
-          isLandscape: (meta.width || 0) > (meta.height || 0)
-        });
-      } catch (err) {
-        console.error("Error reading meta for " + relUrl, err);
-      }
+    const session = await requireAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const galleryDir = path.join(PUBLIC_DIR, "img", "gallery");
+    const filePaths = getAllFiles(galleryDir);
+
+    // Read image metadata directly from file headers in parallel (fast, low RAM)
+    const results = await Promise.all(
+      filePaths.map(async (relUrl) => {
+        try {
+          const fullPath = path.join(PUBLIC_DIR, relUrl.slice(1));
+          const meta = await sharp(fullPath).metadata();
+          const parts = relUrl.split("/");
+          const category = parts[3] || "other";
+
+          return {
+            url: relUrl,
+            filename: path.basename(fullPath),
+            category,
+            width: meta.width || 0,
+            height: meta.height || 0,
+            aspectRatio: meta.width && meta.height ? (meta.width / meta.height).toFixed(2) : "1",
+            isLandscape: (meta.width || 0) > (meta.height || 0),
+          };
+        } catch (err) {
+          console.error("Error reading meta for " + relUrl, err);
+          return null;
+        }
+      })
+    );
+
+    const images = results.filter(Boolean);
     return NextResponse.json({ success: true, count: images.length, images });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal Server Error";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
 
-// POST: Rotate a specific image file permanently
 export async function POST(req: Request) {
   try {
+    const session = await requireAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     const { filePath, angle } = await req.json();
-    if (!filePath || typeof angle !== "number") {
+    if (!filePath || typeof filePath !== "string" || typeof angle !== "number" || !Number.isFinite(angle)) {
       return NextResponse.json({ success: false, error: "Invalid parameters" }, { status: 400 });
     }
 
-    const cleanPath = filePath.startsWith("/") ? filePath.slice(1) : filePath;
-    const fullPath = path.join(process.cwd(), "public", cleanPath);
-    const publicDir = path.join(process.cwd(), "public");
+    const cleanPath = filePath.replace(/^\/+/, "");
+    const fullPath = resolveInsideDir(PUBLIC_DIR, cleanPath);
 
-    if (!fullPath.startsWith(publicDir) || !fs.existsSync(fullPath)) {
+    if (!fullPath || !fs.existsSync(fullPath)) {
       return NextResponse.json({ success: false, error: "File not found or security check failed" }, { status: 404 });
     }
 
-    const inputBuf = fs.readFileSync(fullPath);
+    const inputBuf = await fs.promises.readFile(fullPath);
     const outputBuf = await sharp(inputBuf).rotate(angle).toBuffer();
-    fs.writeFileSync(fullPath, outputBuf);
+    await fs.promises.writeFile(fullPath, outputBuf);
 
-    // Read updated dimensions
     const meta = await sharp(outputBuf).metadata();
 
     return NextResponse.json({
@@ -83,9 +97,10 @@ export async function POST(req: Request) {
       filePath,
       width: meta.width,
       height: meta.height,
-      message: `Rotated by ${angle}° successfully`
+      message: `Rotated by ${angle}° successfully`,
     });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal Server Error";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

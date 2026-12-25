@@ -1,9 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Layers, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "Wedding & Pre-Wedding Photography in Pune",
+  description:
+    "Cinematic wedding, pre-wedding, and Haldi photography and 4K films in Pune by SK Photo Studio.",
+  alternates: { canonical: "/services/wedding-segment" },
+};
 
 export default function WeddingSegmentPage() {
   const segments = [

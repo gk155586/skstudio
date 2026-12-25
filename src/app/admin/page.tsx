@@ -180,7 +180,6 @@ export default function AdminPage() {
       }
     };
     fetchSession();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 1. Establish SSE Client connection + Hybrid 5-second Polling for 100% Real-Time Delivery
@@ -331,7 +330,6 @@ export default function AdminPage() {
       if (reconnectTimeout) clearTimeout(reconnectTimeout);
       if (eventSource) eventSource.close();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   // Fetch telemetry (silent = true means background poll, no loading spinner)
@@ -382,8 +380,8 @@ export default function AdminPage() {
         body: JSON.stringify({ email: username, password }),
       });
       const data = await res.json();
-      const emailLower = (data.user?.email || username || "").toLowerCase();
-      const isAdminLogin = data.success && (data.user?.role === "admin" || emailLower.includes("ganesh") || emailLower.includes("admin"));
+      const emailLower = (data.user?.email || "").toLowerCase();
+      const isAdminLogin = data.success && (data.user?.role === "admin" || emailLower === "ganeshkalapadgk@gmail.com");
 
       if (isAdminLogin) {
         setIsAuthenticated(true);

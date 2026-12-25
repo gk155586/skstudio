@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, CheckCircle2, Clock3, Sparkles, LogOut, Bell, MessageSquare,
-  Calendar, User, Camera, Plus, Home, Settings, ChevronRight, Phone
+  Calendar, User, Camera, Plus, Phone, X
 } from "lucide-react";
 import ClientChatModal from "@/components/ClientChatModal";
+import { useContent } from "@/components/Providers";
 
 interface BookingSummary {
   id: string;
@@ -17,10 +18,12 @@ interface BookingSummary {
   date: string;
   status: string;
   phone?: string;
+  message?: string;
   photographer?: string;
   price?: number;
   advancePaid?: number;
   balanceDue?: number;
+  createdAt?: string;
 }
 
 type TabKey = "bookings" | "messages" | "profile";
@@ -28,6 +31,7 @@ const VALID_USER_TABS: TabKey[] = ["bookings", "messages", "profile"];
 
 export default function BookingsPage() {
   const router = useRouter();
+  const { realtimeTick } = useContent();
 
   const getInitialUserTab = (): TabKey => {
     if (typeof window === "undefined") return "bookings";
@@ -93,6 +97,8 @@ export default function BookingsPage() {
   // Messaging & Notification state
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [selectedBooking, setSelectedBooking] = useState<BookingSummary | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   // Check auth and fetch bookings
   useEffect(() => {
@@ -146,26 +152,38 @@ export default function BookingsPage() {
   useEffect(() => {
     if (!session) return;
     fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 5000);
+    const interval = setInterval(fetchUnreadCount, 15000);
+    return () => clearInterval(interval);
+  }, [session, realtimeTick]);
 
-    let eventSource: EventSource | null = null;
+  const handleCancelBooking = async (booking: BookingSummary) => {
+    if (!window.confirm(`Are you sure you want to cancel "${booking.service}" on ${booking.date}?`)) {
+      return;
+    }
+    setCancellingId(booking.id);
     try {
-      eventSource = new EventSource("/api/public/events");
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.type === "data_changed" || data.type === "message_received") {
-            fetchUnreadCount();
-          }
-        } catch (e) {}
-      };
-    } catch (e) {}
-
-    return () => {
-      clearInterval(interval);
-      if (eventSource) eventSource.close();
-    };
-  }, [session]);
+      const res = await fetch("/api/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId: booking.id, action: "cancel" }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setBookings((prev) =>
+          prev.map((b) => (b.id === booking.id ? { ...b, status: "cancelled" } : b))
+        );
+        if (selectedBooking?.id === booking.id) {
+          setSelectedBooking({ ...selectedBooking, status: "cancelled" });
+        }
+      } else {
+        setError(data.message || "Could not cancel booking.");
+      }
+    } catch {
+      setError("Network error while cancelling booking.");
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -173,8 +191,6 @@ export default function BookingsPage() {
     } catch (err) {
       console.error("Logout error:", err);
     }
-    document.cookie = "sk_session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "sk_session_jwt=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     window.location.href = "/";
   };
 
@@ -374,9 +390,17 @@ export default function BookingsPage() {
                           <span className="bottom bar-list"></span>
                         </div>
                         <section className="menu-container">
-                          <div className="menu-list" onClick={() => alert(`View details for ${booking.service}`)}>View Details</div>
+                          <div className="menu-list" onClick={() => setSelectedBooking(booking)}>View Details</div>
                           <div className="menu-list" onClick={() => { setIsChatOpen(true); }}>Message Studio</div>
-                          <div style={{ color: "crimson" }} className="menu-list" onClick={() => alert(`Cancel request sent for booking ID: ${booking.id}`)}>Cancel Booking</div>
+                          {booking.status !== "cancelled" && booking.status !== "completed" && (
+                            <div
+                              style={{ color: "crimson" }}
+                              className="menu-list"
+                              onClick={() => handleCancelBooking(booking)}
+                            >
+                              {cancellingId === booking.id ? "Cancelling..." : "Cancel Booking"}
+                            </div>
+                          )}
                         </section>
                       </label>
                     </div>
@@ -424,6 +448,70 @@ export default function BookingsPage() {
       </div>
 
 
+
+      {/* Booking Details Modal */}
+      {selectedBooking && (
+        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedBooking(null)}>
+          <div className="bg-[var(--card-bg)] text-[var(--foreground)] border border-[var(--card-border)] rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--accent)]">Booking Details</span>
+                <h3 className="text-lg font-bold font-display">{selectedBooking.service}</h3>
+              </div>
+              <button onClick={() => setSelectedBooking(null)} className="p-2 rounded-full border border-[var(--card-border)] text-gray-500 hover:text-[var(--foreground)]">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs bg-[var(--background)] p-4 rounded-2xl border border-[var(--card-border)]">
+              <div>
+                <span className="text-[10px] font-mono text-gray-400 uppercase block">Booking ID</span>
+                <span className="font-mono font-bold">{selectedBooking.id}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-gray-400 uppercase block">Status</span>
+                <span className="font-mono font-bold uppercase">{selectedBooking.status}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-gray-400 uppercase block">Shoot Date</span>
+                <span className="font-semibold">{selectedBooking.date}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-gray-400 uppercase block">Photographer</span>
+                <span className="font-semibold">{selectedBooking.photographer || "To be assigned"}</span>
+              </div>
+              {selectedBooking.price ? (
+                <>
+                  <div>
+                    <span className="text-[10px] font-mono text-gray-400 uppercase block">Total Price</span>
+                    <span className="font-mono font-bold">₹{selectedBooking.price.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono text-gray-400 uppercase block">Balance Due</span>
+                    <span className="font-mono font-bold">₹{(selectedBooking.balanceDue || 0).toLocaleString("en-IN")}</span>
+                  </div>
+                </>
+              ) : null}
+            </div>
+            {selectedBooking.message && (
+              <div className="text-xs text-gray-500 bg-[var(--background)] p-3 rounded-xl border border-[var(--card-border)]">
+                <span className="text-[10px] font-mono uppercase block text-gray-400 mb-1">Notes</span>
+                {selectedBooking.message}
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => {
+                  setSelectedBooking(null);
+                  setIsChatOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-[var(--accent)] text-black text-xs font-bold uppercase tracking-wider"
+              >
+                Message Studio
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Authenticated Client Chat Modal */}
       <ClientChatModal

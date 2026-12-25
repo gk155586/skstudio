@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
+import { requireAdminSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
-const IMG_EXT = new Set([".jpg",".jpeg",".png",".webp",".gif",".avif",".svg"]);
+const IMG_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg"]);
 const PUBLIC_IMAGES = path.join(process.cwd(), "public", "images");
 
 function scanDir(dir: string, base: string = "/images"): string[] {
@@ -26,17 +26,9 @@ function scanDir(dir: string, base: string = "/images"): string[] {
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("sk_session");
-    if (!sessionCookie?.value) {
+    const session = await requireAdminSession();
+    if (!session) {
       return NextResponse.json({ success: false }, { status: 401 });
-    }
-    let session: any;
-    try { session = JSON.parse(sessionCookie.value); } catch {
-      return NextResponse.json({ success: false }, { status: 401 });
-    }
-    if (session.role !== "admin") {
-      return NextResponse.json({ success: false }, { status: 403 });
     }
 
     const urls = scanDir(PUBLIC_IMAGES);

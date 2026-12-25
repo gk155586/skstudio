@@ -1,42 +1,17 @@
 import { NextResponse } from "next/server";
-import { hashPassword, verifyPassword } from "@/app/lib/auth";
-import { atomicDb } from "@/app/lib/db";
-import { signJWT } from "@/app/lib/jwt";
+import { hashPassword } from "@/app/lib/auth";
+import { ADMIN_IDENTIFIERS } from "@/app/lib/config";
+import { getUsers, saveUsers } from "@/app/lib/users";
+import { attachSessionCookies } from "@/app/lib/session";
 import { sseHub } from "@/app/lib/sse";
 
 export const dynamic = "force-dynamic";
-
-function normalizeUsers(usersRaw: any): Record<string, any> {
-  if (!usersRaw || typeof usersRaw !== "object") return {};
-  if (Array.isArray(usersRaw)) {
-    const record: Record<string, any> = {};
-    usersRaw.forEach((u: any, idx: number) => {
-      if (u && (u.id || u.email)) {
-        record[u.id || u.email] = u;
-      } else if (u) {
-        record[`user_${idx}`] = u;
-      }
-    });
-    return record;
-  }
-  return usersRaw;
-}
-
-function getUsers(): Record<string, any> {
-  const raw = atomicDb.readJson("users.json", {});
-  return normalizeUsers(raw);
-}
-
-async function saveUsers(users: Record<string, any>) {
-  await atomicDb.writeJson("users.json", users);
-}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { name, email, mobile, password } = body;
 
-    // Validate input
     if (!name || !email || !mobile || !password) {
       return NextResponse.json(
         { success: false, message: "All fields are required (name, email, mobile, password)" },
@@ -44,11 +19,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanMobile = mobile.trim();
+    const cleanName = String(name).trim();
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanMobile = String(mobile).trim();
     const digitsMobile = cleanMobile.replace(/\D/g, "");
 
-    // Validate email format
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      return NextResponse.json(
+        { success: false, message: "Please provide a valid name (2-100 characters)" },
+        { status: 400 }
+      );
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(cleanEmail)) {
       return NextResponse.json(
@@ -57,121 +39,116 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate password length
-    if (password.length < 6) {
+    if (digitsMobile.length < 10 || digitsMobile.length > 15) {
+      return NextResponse.json(
+        { success: false, message: "Please enter a valid 10-digit mobile number" },
+        { status: 400 }
+      );
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
       return NextResponse.json(
         { success: false, message: "Password must be at least 6 characters long" },
         { status: 400 }
       );
     }
 
+    // Prevent reserving admin identifiers
+    if (
+      (ADMIN_IDENTIFIERS as readonly string[]).includes(cleanEmail) ||
+      (digitsMobile.length >= 10 && digitsMobile.endsWith("9307112119"))
+    ) {
+      return NextResponse.json(
+        { success: false, message: "This email or mobile number cannot be registered." },
+        { status: 409 }
+      );
+    }
+
     const users = getUsers();
 
-    // Check if email or mobile already exists
-    const existingUserEntry = Object.entries(users).find(
-      ([_, user]: [string, any]) => {
-        const uEmail = (user.email || "").toLowerCase();
-        const uPhone = (user.phone || user.mobile || "").replace(/\D/g, "");
-        return (
-          uEmail === cleanEmail ||
-          (digitsMobile.length >= 7 && uPhone.length >= 7 && uPhone.endsWith(digitsMobile))
-        );
-      }
-    );
-
-    let userId: string;
-    let userObjToSave: any;
-    const hashedPassword = hashPassword(password);
+    // Prevent account takeover by rejecting duplicate registrations
+    const existingUserEntry = Object.entries(users).find(([, user]) => {
+      if (!user) return false;
+      const uEmail = (user.email || "").toLowerCase();
+      const uPhone = (user.phone || user.mobile || "").replace(/\D/g, "");
+      return (
+        uEmail === cleanEmail ||
+        (digitsMobile.length >= 10 && uPhone.length >= 10 && uPhone.slice(-10) === digitsMobile.slice(-10))
+      );
+    });
 
     if (existingUserEntry) {
-      const [existingId, existingUser] = existingUserEntry as [string, any];
-      userId = existingId;
-
-      // If user exists: update password to newly registered password so account is active & usable
-      existingUser.password = hashedPassword;
-      if (name.trim()) existingUser.name = name.trim();
-      existingUser.email = cleanEmail;
-      existingUser.phone = cleanMobile;
-      existingUser.mobile = cleanMobile;
-      existingUser.isActive = true;
-      userObjToSave = existingUser;
-    } else {
-      // New user registration
-      userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      userObjToSave = {
-        id: userId,
-        name: name.trim(),
-        email: cleanEmail,
-        phone: cleanMobile,
-        mobile: cleanMobile,
-        password: hashedPassword,
-        role: "user",
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      };
+      return NextResponse.json(
+        { success: false, message: "An account with this email or mobile number already exists. Please login instead." },
+        { status: 409 }
+      );
     }
+
+    const nowIso = new Date().toISOString();
+    const userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const hashedPassword = hashPassword(password);
+
+    const userObjToSave = {
+      id: userId,
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanMobile,
+      mobile: cleanMobile,
+      password: hashedPassword,
+      role: "user",
+      isActive: true,
+      isOnline: true,
+      isLoggedIn: true,
+      lastActiveAt: nowIso,
+      createdAt: nowIso,
+    };
 
     users[userId] = userObjToSave;
     await saveUsers(users);
 
     const userSessionObj = {
       userId,
-      email: userObjToSave.email,
-      name: userObjToSave.name,
-      phone: userObjToSave.phone || userObjToSave.mobile || "",
-      role: userObjToSave.role || "user",
+      email: cleanEmail,
+      name: cleanName,
+      phone: cleanMobile,
+      role: "user",
     };
-
-    const token = await signJWT(userSessionObj, 30 * 24 * 60 * 60 * 1000);
 
     const response = NextResponse.json(
       {
         success: true,
-        message: existingUserEntry ? "Account setup complete. Welcome!" : "Account created successfully",
+        message: "Account created successfully",
         user: {
           id: userId,
-          name: userObjToSave.name,
-          email: userObjToSave.email,
-          role: userObjToSave.role || "user",
-          phone: userObjToSave.phone,
+          name: cleanName,
+          email: cleanEmail,
+          role: "user",
+          phone: cleanMobile,
         },
       },
-      { status: existingUserEntry ? 200 : 201 }
+      { status: 201 }
     );
 
-    // Set 30-day persistent cookies (both sk_session and sk_session_jwt)
-    response.cookies.set("sk_session", JSON.stringify(userSessionObj), {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 30 * 24 * 60 * 60,
-    });
+    await attachSessionCookies(response, userSessionObj);
 
-    response.cookies.set("sk_session_jwt", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 30 * 24 * 60 * 60,
-    });
-
-    // Broadcast SSE to update admin dashboard in real-time
     sseHub.broadcast("data_changed", {
       type: "new_user",
       data: {
         id: userId,
-        name: userObjToSave.name,
-        email: userObjToSave.email,
-        phone: userObjToSave.phone,
-        role: userObjToSave.role || "user",
-        createdAt: userObjToSave.createdAt || new Date().toISOString(),
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanMobile,
+        role: "user",
+        createdAt: nowIso,
       },
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Registration error:", error);
+    const message = error instanceof Error ? error.message : "Failed to create account";
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to create account" },
+      { success: false, message },
       { status: 500 }
     );
   }

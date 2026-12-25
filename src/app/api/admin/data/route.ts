@@ -1,95 +1,50 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { atomicDb } from "@/app/lib/db";
-import { verifyJWT } from "@/app/lib/jwt";
+import { requireAdminSession } from "@/app/lib/session";
+import { normalizeUsers } from "@/app/lib/users";
+import { PRIMARY_ADMIN_EMAIL, STUDIO_INFO } from "@/app/lib/config";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-function readJsonFile(filename: string, defaultVal: any) {
-  return atomicDb.readJson(filename, defaultVal);
-}
-
-async function verifyAdminAuth() {
-  const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("sk_session_jwt");
-  const sessionCookie = cookieStore.get("sk_session");
-
-  if (jwtCookie?.value) {
-    const payload: any = await verifyJWT(jwtCookie.value);
-    if (payload && (payload.role === "admin" || payload.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-      return payload;
-    }
-  }
-
-  if (sessionCookie?.value) {
-    try {
-      const session = JSON.parse(sessionCookie.value);
-      if (session && (session.role === "admin" || session.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-        return session;
-      }
-    } catch {}
-  }
-
-  return null;
-}
-
 export async function GET() {
   try {
-    const session = await verifyAdminAuth();
+    const session = await requireAdminSession();
     if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized: Administrator access required" }, { status: 401 });
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator access required" },
+        { status: 401 }
+      );
     }
 
-    // Read Databases
-    let bookings = readJsonFile("bookings.json", []);
-    const packages = readJsonFile("packages.json", []);
-    let usersRaw = readJsonFile("users.json", {});
-    const coupons = readJsonFile("coupons.json", []);
-    const orders = readJsonFile("orders.json", []);
-    const reviews = readJsonFile("reviews.json", []);
-    let enquiries = readJsonFile("enquiries.json", []);
-    const content = readJsonFile("content.json", {});
-    const auditLogs = readJsonFile("audit_logs.json", []);
-    let messages = readJsonFile("messages.json", []);
+    let bookings = atomicDb.readJson("bookings.json", []);
+    const packages = atomicDb.readJson("packages.json", []);
+    const usersRaw = normalizeUsers(atomicDb.readJson("users.json", {}));
+    const coupons = atomicDb.readJson("coupons.json", []);
+    const orders = atomicDb.readJson("orders.json", []);
+    const reviews = atomicDb.readJson("reviews.json", []);
+    let enquiries = atomicDb.readJson("enquiries.json", []);
+    const content = atomicDb.readJson("content.json", {});
+    const auditLogs = atomicDb.readJson("audit_logs.json", []);
+    let messages = atomicDb.readJson("messages.json", []);
 
-    // 1. Ensure usersRaw is a clean key-value Record object
-    if (!usersRaw || typeof usersRaw !== "object" || Array.isArray(usersRaw)) {
-      if (Array.isArray(usersRaw)) {
-        const normalized: Record<string, any> = {};
-        (usersRaw as any[]).forEach((u: any, idx: number) => {
-          if (u && (u.id || u.email)) {
-            normalized[u.id || u.email] = u;
-          } else if (u) {
-            normalized[`user_${idx}`] = u;
-          }
-        });
-        usersRaw = normalized;
-      } else {
-        usersRaw = {};
-      }
-    }
-
-    // Ensure admin account exists
     if (!usersRaw["admin"]) {
       usersRaw["admin"] = {
         id: "admin",
-        email: "ganeshkalapadgk@gmail.com",
+        email: PRIMARY_ADMIN_EMAIL,
         name: "Ganesh Kalapad (Admin)",
-        phone: "+91 93071 12119",
+        phone: STUDIO_INFO.phone,
         role: "admin",
         isActive: true,
-        createdAt: "2026-08-01T00:00:00.000Z"
+        createdAt: "2026-08-01T00:00:00.000Z",
       };
       await atomicDb.writeJson("users.json", usersRaw);
     }
 
-    // Filter soft deleted records
     bookings = Array.isArray(bookings) ? bookings.filter((b: any) => !b.isDeleted) : [];
     enquiries = Array.isArray(enquiries) ? enquiries.filter((e: any) => !e.isDeleted) : [];
     messages = Array.isArray(messages) ? messages.filter((m: any) => !m.isDeleted) : [];
 
-    // Ensure all session bookings are also represented in enquiries pipeline
     const existingEnquiryBookingIds = new Set();
     enquiries.forEach((e: any) => {
       if (e.bookingId) existingEnquiryBookingIds.add(e.bookingId);
@@ -119,28 +74,24 @@ export async function GET() {
           eventDate: b.date || "",
           message: b.message || "",
           details: b.message || `Session booked for ${b.date || "scheduled date"}`,
-          status: b.status === "confirmed" || b.status === "completed" ? "Converted" : (b.status === "cancelled" ? "Lost" : "New"),
+          status: b.status === "confirmed" || b.status === "completed" ? "Converted" : b.status === "cancelled" ? "Lost" : "New",
           source: "Book a Session",
-          createdAt: b.createdAt || new Date().toISOString()
+          createdAt: b.createdAt || new Date().toISOString(),
         });
       }
     });
 
-    // Sort bookings and enquiries by creation date descending (newest first)
     bookings.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
     enquiries.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-    
-    // Sort audit logs by timestamp descending (newest first)
+
     if (Array.isArray(auditLogs)) {
       auditLogs.sort((a: any, b: any) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
     }
 
-    // Process users to provide clean, deduplicated listing by email
     const deduplicatedMap = new Map<string, any>();
-    Object.entries(usersRaw || {}).forEach(([id, u]: [string, any]) => {
+    Object.entries(usersRaw).forEach(([id, u]: [string, any]) => {
       if (!u) return;
       const key = (u.email || id).toLowerCase();
-      // Admin account priority or keep existing first record
       if (!deduplicatedMap.has(key) || u.role === "admin") {
         deduplicatedMap.set(key, {
           id: u.id || id,
@@ -149,6 +100,9 @@ export async function GET() {
           phone: u.phone || u.mobile || "",
           role: u.role || "user",
           isActive: u.isActive !== false,
+          isOnline: u.isOnline,
+          isLoggedIn: u.isLoggedIn,
+          lastActiveAt: u.lastActiveAt,
           createdAt: u.createdAt || new Date().toISOString(),
         });
       }
@@ -157,15 +111,14 @@ export async function GET() {
     const users = Array.from(deduplicatedMap.values());
     users.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
-    // Extract settings from content.json
     const settings = {
-      studioName: content.navigation?.logoText1 || "SK Studio Pune",
-      address: content.contact?.address || "Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039",
-      phone: content.contact?.phone || "+91 93071 12119",
-      email: content.contact?.email || "skstudiopune@gmail.com",
-      hours: content.contact?.hours || "Mon - Sun: 9:00 AM - 8:00 PM",
+      studioName: content.navigation?.logoText1 || STUDIO_INFO.shortName,
+      address: content.contact?.address || STUDIO_INFO.address,
+      phone: content.contact?.phone || STUDIO_INFO.phone,
+      email: content.contact?.email || STUDIO_INFO.email,
+      hours: content.contact?.hours || STUDIO_INFO.hours,
       instagram: content.contact?.instagram || "@sk_kids_pune",
-      whatsapp: content.contact?.whatsapp || "+91 93071 12119"
+      whatsapp: content.contact?.whatsapp || STUDIO_INFO.phone,
     };
 
     const crew = content.crew || ["Ganesh SK", "Sunil K", "Rohit P"];
@@ -184,14 +137,14 @@ export async function GET() {
         auditLogs,
         settings,
         content,
-        crew
+        crew,
       },
       {
         headers: {
           "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-          "Pragma": "no-cache",
-          "Expires": "0"
-        }
+          Pragma: "no-cache",
+          Expires: "0",
+        },
       }
     );
   } catch (error: unknown) {

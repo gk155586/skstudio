@@ -34,8 +34,10 @@ export default function UsersView({
   const [selectedUserDetail, setSelectedUserDetail] = useState<any | null>(null);
 
   // Normalize user array and exclude admin from client directory
-  const rawList = Array.isArray(users) ? users : Object.entries(users).map(([id, u]: [string, any]) => ({ id, ...u }));
-  const userList = rawList.filter(u => u.role !== "admin" && u.id !== "admin" && (u.email || "").toLowerCase() !== "ganeshkalapadgk@gmail.com");
+  const userList = React.useMemo(() => {
+    const rawList = Array.isArray(users) ? users : Object.entries(users).map(([id, u]: [string, any]) => ({ id, ...u }));
+    return rawList.filter(u => u.role !== "admin" && u.id !== "admin" && (u.email || "").toLowerCase() !== "ganeshkalapadgk@gmail.com");
+  }, [users]);
 
   // Helper to determine if a user is currently online (active within last 5 minutes and not logged out)
   const isUserOnline = (u: any): boolean => {
@@ -81,7 +83,7 @@ export default function UsersView({
   // Keep localUsers synced when props update
   React.useEffect(() => {
     setLocalUsers(userList);
-  }, [users, userList]);
+  }, [userList]);
 
   // Metrics (Client Users Only)
   const totalUsers = localUsers.length;

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { atomicDb } from "@/app/lib/db";
 import { sseHub } from "@/app/lib/sse";
-import { verifyJWT } from "@/app/lib/jwt";
+import { getVerifiedSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -11,33 +10,13 @@ function getMessages() {
 }
 
 async function saveMessages(messages: any[]) {
-  return await atomicDb.writeJson("messages.json", messages);
-}
-
-async function getUserSession() {
-  const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("sk_session_jwt");
-  const sessionCookie = cookieStore.get("sk_session");
-
-  if (jwtCookie?.value) {
-    const payload = await verifyJWT(jwtCookie.value);
-    if (payload && payload.email) return payload;
-  }
-
-  if (sessionCookie?.value) {
-    try {
-      const session = JSON.parse(sessionCookie.value);
-      if (session && session.email) return session;
-    } catch {}
-  }
-
-  return null;
+  return atomicDb.writeJson("messages.json", messages);
 }
 
 export async function GET(request: Request) {
   try {
-    const session = await getUserSession();
-    if (!session) {
+    const session = await getVerifiedSession();
+    if (!session || !session.email) {
       return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
     }
 
@@ -72,7 +51,6 @@ export async function GET(request: Request) {
       }
     }
 
-    // Calculate unread count (admin messages sent to this user that are not read)
     const unreadCount = userMessages.filter(
       (m: any) => m.sender === "admin" && !m.isRead
     ).length;
@@ -82,7 +60,7 @@ export async function GET(request: Request) {
       messages: userMessages,
       unreadCount,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("GET user messages error:", error);
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
@@ -90,15 +68,15 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const session = await getUserSession();
-    if (!session) {
+    const session = await getVerifiedSession();
+    if (!session || !session.email) {
       return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
     }
 
     const body = await request.json();
     const { messageText } = body;
 
-    if (!messageText || !messageText.trim()) {
+    if (!messageText || !String(messageText).trim()) {
       return NextResponse.json({ success: false, message: "Message content cannot be empty" }, { status: 400 });
     }
 
@@ -110,10 +88,10 @@ export async function POST(request: Request) {
       sender: "user",
       senderName: session.name || "Client",
       senderEmail: session.email,
-      recipientEmail: session.email, // set recipient to user email so admin filtering groups it under client email
+      recipientEmail: session.email,
       recipientName: "SK Studio Admin",
-      recipientPhone: session.phone || session.mobile || "",
-      body: messageText.trim(),
+      recipientPhone: session.phone || "",
+      body: String(messageText).trim().slice(0, 2000),
       timestamp: new Date().toISOString(),
       status: "delivered",
       isRead: false,
@@ -123,7 +101,6 @@ export async function POST(request: Request) {
     const success = await saveMessages(allMessages);
 
     if (success) {
-      // Broadcast SSE so admin panel updates live and pops up a alert
       sseHub.broadcast("data_changed", {
         type: "message_received",
         data: newMessage,
@@ -137,7 +114,7 @@ export async function POST(request: Request) {
     } else {
       return NextResponse.json({ success: false, message: "Failed to store message" }, { status: 500 });
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("POST user message error:", error);
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }

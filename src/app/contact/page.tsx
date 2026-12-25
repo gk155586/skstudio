@@ -9,6 +9,7 @@ import { Phone, Mail, MapPin, Clock, MessageSquare, Send, CheckCircle2, Sparkles
 export default function DedicatedContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -20,17 +21,29 @@ export default function DedicatedContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg("");
 
     try {
-      // Submit via API
-      await fetch("/api/admin/enquiries", {
+      const res = await fetch("/api/admin/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      setSubmitted(true);
-    } catch (err) {
-      setSubmitted(true);
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSubmitted(true);
+        setFormData({
+          name: "",
+          phone: "",
+          eventType: "Maternity Shoot",
+          eventDate: "",
+          message: "",
+        });
+      } else {
+        setErrorMsg(data.message || "Failed to submit enquiry. Please try again.");
+      }
+    } catch {
+      setErrorMsg("Network error while submitting your enquiry. Please try again or WhatsApp us.");
     } finally {
       setLoading(false);
     }
@@ -162,6 +175,11 @@ export default function DedicatedContactPage() {
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                      {errorMsg && (
+                        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500 font-medium">
+                          {errorMsg}
+                        </div>
+                      )}
                       <div>
                         <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
                           Your Full Name *

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { atomicDb } from "@/app/lib/db";
 import { sseHub } from "@/app/lib/sse";
+import { getVerifiedSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -13,63 +13,45 @@ function getEnquiries() {
   return atomicDb.readJson("enquiries.json", []);
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    // Check authentication
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("sk_session");
-
-    if (!sessionCookie?.value) {
+    const session = await getVerifiedSession();
+    if (!session) {
       return NextResponse.json(
         { success: false, message: "Not authenticated" },
         { status: 401 }
       );
     }
 
-    let session;
-    try {
-      session = JSON.parse(sessionCookie.value);
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Invalid session" },
-        { status: 401 }
-      );
-    }
-
     const userId = session.userId;
-    const userEmail = session.email;
+    const userEmail = (session.email || "").toLowerCase();
 
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, message: "Invalid session" },
-        { status: 401 }
-      );
-    }
-
-    // Get all bookings
-    const bookings = getBookings();
-
-    // Filter bookings by user_id or email
+    const bookings = getBookings().filter((b: any) => !b?.isDeleted);
     const userBookings = bookings.filter(
-      (booking: any) => booking.user_id === userId || (userEmail && booking.email === userEmail)
+      (booking: any) =>
+        booking.user_id === userId ||
+        (userEmail && (booking.email || "").toLowerCase() === userEmail)
     );
 
-    // Get frame enquiries
-    const enquiries = getEnquiries();
+    const enquiries = getEnquiries().filter((e: any) => !e?.isDeleted);
     const userEnquiries = enquiries
-      .filter((enq: any) => userEmail && enq.customerEmail && enq.customerEmail.toLowerCase() === userEmail.toLowerCase())
+      .filter(
+        (enq: any) =>
+          !enq.bookingId &&
+          userEmail &&
+          (enq.customerEmail || enq.email || "").toLowerCase() === userEmail
+      )
       .map((enq: any) => ({
         id: enq.id,
-        name: enq.customerName,
-        email: enq.customerEmail,
-        phone: enq.customerPhone,
-        service: enq.frameCode ? `Photo Frame: ${enq.frameCode} (${enq.frameName})` : "Photo Frame Order",
-        date: enq.createdAt ? new Date(enq.createdAt).toISOString().split("T")[0] : "N/A",
+        name: enq.customerName || enq.name,
+        email: enq.customerEmail || enq.email,
+        phone: enq.customerPhone || enq.phone,
+        service: enq.frameCode ? `Photo Frame: ${enq.frameCode} (${enq.frameName})` : (enq.service || "Photo Frame Order"),
+        date: enq.eventDate || enq.date || (enq.createdAt ? new Date(enq.createdAt).toISOString().split("T")[0] : "N/A"),
         status: enq.status || "New",
-        createdAt: enq.createdAt || new Date().toISOString()
+        createdAt: enq.createdAt || new Date().toISOString(),
       }));
 
-    // Merge and sort by createdAt descending
     const combined = [...userBookings, ...userEnquiries];
     combined.sort((a: any, b: any) => {
       const dateA = new Date(a.createdAt || 0).getTime();
@@ -92,25 +74,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    // Check authentication or guest fallback
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("sk_session");
-
-    let userId = "";
-    let userEmail = "";
-
-    if (sessionCookie?.value) {
-      try {
-        const session = JSON.parse(sessionCookie.value);
-        userId = session.userId || "";
-        userEmail = session.email || "";
-      } catch {}
-    }
+    const session = await getVerifiedSession();
+    let userId = session?.userId || "";
+    let userEmail = session?.email || "";
 
     const body = await request.json();
     const { name, email, phone, service, date, message } = body;
 
-    // Validate required fields
     if (!name || !phone || !service || !date) {
       return NextResponse.json(
         { success: false, message: "Name, phone number, photoshoot service, and date are required" },
@@ -118,8 +88,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const cleanName = String(name).trim().slice(0, 120);
+    const cleanPhone = String(phone).trim().slice(0, 30);
+    const cleanService = String(service).trim().slice(0, 120);
+    const cleanDate = String(date).trim().slice(0, 30);
+    const cleanMessage = String(message || "").trim().slice(0, 2000);
+
     if (!userEmail) {
-      userEmail = email ? email.trim().toLowerCase() : `${phone.trim()}@guest.skstudio.store`;
+      userEmail = email ? String(email).trim().toLowerCase().slice(0, 120) : `${cleanPhone}@guest.skstudio.store`;
     }
     if (!userId) {
       userId = "guest_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
@@ -129,17 +105,16 @@ export async function POST(request: Request) {
     const advanceVal = Number(body.advancePaid) || 0;
     const balanceVal = Math.max(0, priceVal - advanceVal);
 
-    // Create booking
     const bookings = getBookings();
     const booking = {
       id: "bk-" + Date.now(),
       user_id: userId,
-      name: name.trim(),
+      name: cleanName,
       email: userEmail,
-      phone: phone.trim(),
-      service,
-      date,
-      message: message || "",
+      phone: cleanPhone,
+      service: cleanService,
+      date: cleanDate,
+      message: cleanMessage,
       price: priceVal,
       advancePaid: advanceVal,
       balanceDue: balanceVal,
@@ -148,11 +123,8 @@ export async function POST(request: Request) {
     };
 
     bookings.push(booking);
-
-    // Save bookings
     await atomicDb.writeJson("bookings.json", bookings);
 
-    // Also record lead enquiry in enquiries.json so it appears in Admin Enquiries pipeline
     const enquiries = getEnquiries();
     const newEnquiry = {
       id: "enq-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7),
@@ -169,7 +141,7 @@ export async function POST(request: Request) {
       price: priceVal,
       date: booking.date,
       eventDate: booking.date,
-      message: booking.message || "",
+      message: booking.message,
       details: booking.message ? `${booking.message} (Preferred Date: ${booking.date})` : `Preferred Date: ${booking.date}`,
       source: "Book a Session",
       status: "New",
@@ -178,7 +150,6 @@ export async function POST(request: Request) {
     enquiries.unshift(newEnquiry);
     await atomicDb.writeJson("enquiries.json", enquiries);
 
-    // Broadcast SSE to update admin dashboard in real-time across both views
     sseHub.broadcast("data_changed", { type: "booking_created", data: booking });
     sseHub.broadcast("data_changed", { type: "enquiry_received", data: newEnquiry });
     sseHub.broadcast("booking_created", booking);
@@ -197,5 +168,66 @@ export async function POST(request: Request) {
       { success: false, message },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const session = await getVerifiedSession();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { bookingId, action } = body;
+
+    if (!bookingId || action !== "cancel") {
+      return NextResponse.json({ success: false, message: "Invalid cancellation request" }, { status: 400 });
+    }
+
+    const userEmail = (session.email || "").toLowerCase();
+    const bookings = getBookings();
+    const idx = bookings.findIndex(
+      (b: any) =>
+        b.id === bookingId &&
+        !b.isDeleted &&
+        (b.user_id === session.userId || (userEmail && (b.email || "").toLowerCase() === userEmail))
+    );
+
+    if (idx === -1) {
+      return NextResponse.json({ success: false, message: "Booking not found" }, { status: 404 });
+    }
+
+    if (bookings[idx].status === "completed") {
+      return NextResponse.json({ success: false, message: "Completed shoots cannot be cancelled" }, { status: 400 });
+    }
+
+    bookings[idx].status = "cancelled";
+    bookings[idx].updatedAt = new Date().toISOString();
+    await atomicDb.writeJson("bookings.json", bookings);
+
+    const enquiries = getEnquiries();
+    let enqUpdated = false;
+    enquiries.forEach((e: any) => {
+      if (e.bookingId === bookingId || e.convertedBookingId === bookingId) {
+        e.status = "Lost";
+        e.updatedAt = new Date().toISOString();
+        enqUpdated = true;
+      }
+    });
+    if (enqUpdated) {
+      await atomicDb.writeJson("enquiries.json", enquiries);
+    }
+
+    sseHub.broadcast("data_changed", { type: "booking_cancelled", data: bookings[idx] });
+
+    return NextResponse.json({
+      success: true,
+      booking: bookings[idx],
+      message: "Booking cancelled successfully",
+    });
+  } catch (error) {
+    console.error("Cancel booking error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }

@@ -2,25 +2,22 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cleanDistDir: true,
-  // Allow all local network origins for mobile previewing
+  poweredByHeader: false,
   allowedDevOrigins: ["10.140.223.174", "10.234.103.82", "0.0.0.0", "localhost"],
   images: {
-    // Enable optimized image serving with WebP/AVIF formats
-    formats: ["image/webp", "image/avif"],
-    // Responsive image widths
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
-  // Compress static assets
   compress: true,
-  // Optimize production builds
   productionBrowserSourceMaps: false,
 
   webpack: (config, { dev }) => {
     if (dev) {
       config.watchOptions = {
         ...config.watchOptions,
-        ignored: ['**/data/**', '**/node_modules/**'],
+        ignored: ["**/data/**", "**/node_modules/**"],
       };
     }
     return config;
@@ -42,42 +39,46 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/register",
-        destination: "/admin",
+        destination: "/login",
         permanent: false,
+      },
+      {
+        source: "/services/themes",
+        destination: "/services/theme",
+        permanent: true,
       },
       {
         source: "/portfolio-mas2.php",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/portfolio-mas2.html",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/blog.php",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/blog.html",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/blog-details.php",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/blog-details.html",
         destination: "/",
-        permanent: false,
+        permanent: true,
       },
     ];
   },
-  // Add cache headers for static assets & images
   async headers() {
     return [
       {
@@ -91,6 +92,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/assets/:path*",
         headers: [
           {
             key: "Cache-Control",

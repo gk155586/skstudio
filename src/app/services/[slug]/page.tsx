@@ -1,6 +1,7 @@
 import React from "react";
 import fs from "fs";
 import path from "path";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import CategoryGalleryView from "@/components/CategoryGalleryView";
 
@@ -33,6 +34,28 @@ export async function generateStaticParams() {
 
 export const dynamicParams = true;
 export const revalidate = 60;
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const title = slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+  const description = `Explore ${title} photography packages & curated shoot albums at SK Photo Studio Pune. Book your session in Pune & PCMC today.`;
+  return {
+    title: `${title} Photography in Pune`,
+    description,
+    alternates: {
+      canonical: `/services/${slug}`,
+    },
+    openGraph: {
+      title: `${title} Photography | SK Photo Studio Pune`,
+      description,
+      url: `/services/${slug}`,
+    },
+  };
+}
 
 interface GalleryImage {
   id: string;
@@ -403,7 +426,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
   const current = serviceDetails[slug] || {
     desc: `Bespoke photoshoot sessions capturing raw expressions and premium highlights for ${title}.`,
-    banner: "/img/blog/s2.jpg",
+    banner: "/images/hero-desktop.jpg",
     features: [
       "Bespoke prop set styling",
       "High-fidelity camera lighting setups",

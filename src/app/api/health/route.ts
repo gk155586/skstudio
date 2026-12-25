@@ -1,23 +1,20 @@
 import { NextResponse } from "next/server";
+import { SITE_URL } from "@/app/lib/config";
 
 export const dynamic = "force-dynamic";
 
-// Global keep-alive heartbeat interval to prevent hosting sleep mode & cold starts
 let keepAliveTimer: NodeJS.Timeout | null = null;
 
 function ensureKeepAlive() {
-  if (!keepAliveTimer && typeof window === "undefined") {
+  if (process.env.ENABLE_KEEPALIVE === "true" && !keepAliveTimer && typeof window === "undefined") {
     keepAliveTimer = setInterval(async () => {
       try {
-        const domain = process.env.NEXT_PUBLIC_SITE_URL || "https://skstudio.store";
-        await fetch(`${domain}/api/health`, {
+        await fetch(`${SITE_URL}/api/health`, {
           headers: { "User-Agent": "SK-Studio-Self-KeepAlive/1.0" },
-          cache: "no-store"
+          cache: "no-store",
         });
-      } catch (err) {
-        // Silent catch for background heartbeat
-      }
-    }, 4 * 60 * 1000); // Self-ping every 4 minutes (before 15m idle timeout)
+      } catch {}
+    }, 4 * 60 * 1000);
   }
 }
 
@@ -30,7 +27,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
       memoryUsageMB: Math.round(process.memoryUsage().rss / (1024 * 1024)),
-      keepAlive: "active 24/7"
+      keepAlive: process.env.ENABLE_KEEPALIVE === "true" ? "active 24/7" : "on-demand",
     },
     {
       headers: {

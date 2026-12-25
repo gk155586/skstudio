@@ -3,12 +3,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "@/components/Providers";
+import { useTheme, useContent } from "@/components/Providers";
 import { Sun, Moon, Search, Menu, X, ChevronDown, ChevronRight, Bell, MessageSquare, LogOut, UserCheck } from "lucide-react";
 import ClientChatModal from "@/components/ClientChatModal";
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
+  const { realtimeTick } = useContent();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -57,30 +58,28 @@ export default function Navbar() {
 
   useEffect(() => {
     checkAuthAndUnread();
-    // Poll every 30 seconds instead of 3s to keep server response fast
-    const interval = setInterval(checkAuthAndUnread, 30000);
+    const interval = setInterval(() => {
+      if (userSession) {
+        checkAuthAndUnread();
+      }
+    }, 30000);
     window.addEventListener("focus", checkAuthAndUnread);
-
-    // Instant real-time SSE listener for admin message dispatches
-    let eventSource: EventSource | null = null;
-    try {
-      eventSource = new EventSource("/api/public/events");
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.type === "data_changed" || data.type === "message_received") {
-            checkAuthAndUnread();
-          }
-        } catch (e) {}
-      };
-    } catch (e) {}
 
     return () => {
       clearInterval(interval);
       window.removeEventListener("focus", checkAuthAndUnread);
-      if (eventSource) eventSource.close();
     };
-  }, [pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, realtimeTick]);
+
+  // Keep authenticated session fresh every 15 minutes
+  useEffect(() => {
+    if (!userSession) return;
+    const refreshTimer = setInterval(() => {
+      fetch("/api/auth/refresh", { method: "POST" }).catch(() => {});
+    }, 15 * 60 * 1000);
+    return () => clearInterval(refreshTimer);
+  }, [userSession]);
 
   const handleLogout = async () => {
     try {
@@ -88,8 +87,6 @@ export default function Navbar() {
     } catch (err) {
       console.error("Logout error:", err);
     }
-    document.cookie = "sk_session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "sk_session_jwt=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     setUserSession(null);
     setUnreadCount(0);
     window.location.href = "/";
@@ -140,7 +137,15 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "/") {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if ((e.key === "/" && !isTyping) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       } else if (e.key === "Escape") {
@@ -243,27 +248,47 @@ export default function Navbar() {
   ];
 
   const searchableItems = [
-    { title: "Home", description: "Welcome and hero section", href: "#home", type: "Section" },
-    { title: "About Us", description: "Our studio story", href: "#about", type: "Section" },
-    { title: "Services", description: "Browse signature photography services", href: "#services", type: "Section" },
-    { title: "Portfolio", description: "View recent work", href: "#portfolio", type: "Section" },
-    { title: "Wedding Segment", description: "Cinematic wedding photography", href: "/services/wedding-segment", type: "Service" },
-    { title: "Pre-Wedding Shoot", description: "Romantic couple photoshoots", href: "/services/pre-wedding", type: "Service" },
-    { title: "Haldi Shoot", description: "Traditional haldi highlights", href: "/services/haldi", type: "Service" },
-    { title: "Wedding Shoot", description: "Cinematic marriage coverage", href: "/services/wedding", type: "Service" },
-    { title: "Maternity Portraits", description: "Luxury maternity shoots", href: "/services/maternity", type: "Service" },
-    { title: "Baby & Newborn", description: "Soft baby and toddler stories", href: "/services/newborn", type: "Service" },
-    { title: "Theme Shoots", description: "Creative themed studio concepts", href: "/services/theme", type: "Service" },
-    { title: "Eyara Album", description: "Exclusive concept session", href: "/services/eyara", type: "Portfolio" },
-    { title: "Contact", description: "Book your session", href: "#contact", type: "Section" },
+    { title: "Home", description: "Welcome, highlights, and studio overview", href: "/", type: "Page" },
+    { title: "About SK Studio Pune", description: "Our story, 5+ years excellence, and creative team", href: "/about", type: "Page" },
+    { title: "Portfolio Vault", description: "Browse all wedding, maternity, baby, and theme shoots", href: "/portfolio", type: "Page" },
+    { title: "Our 5-Step Process", description: "Consultation, wardrobe styling, shoot day, and delivery", href: "/process", type: "Page" },
+    { title: "Client Testimonials", description: "5.0★ rated reviews from 1,200+ Pune families", href: "/testimonials", type: "Page" },
+    { title: "Contact & Book Session", description: "Schedule a photoshoot in Bhosari, Pune or WhatsApp us", href: "/contact", type: "Page" },
+    { title: "Custom Photo Frames", description: "Handcrafted wooden, acrylic, metal, and canvas frames", href: "/photo-frames", type: "Catalog" },
+    { title: "My Bookings", description: "Track your bookings, status, and studio messages", href: "/bookings", type: "Account" },
+    { title: "Wedding Segment", description: "Cinematic wedding photography & 4K films", href: "/services/wedding-segment", type: "Service" },
+    { title: "Pre-Wedding Shoot", description: "Romantic couple photoshoots around Pune & Lonavala", href: "/services/pre-wedding", type: "Service" },
+    { title: "Haldi Shoot", description: "Vibrant traditional haldi ceremony highlights", href: "/services/haldi", type: "Service" },
+    { title: "Main Wedding Shoot", description: "Candid & traditional marriage coverage", href: "/services/wedding", type: "Service" },
+    { title: "Maternity Portraits", description: "Luxury indoor gown closet & outdoor sunset maternity", href: "/services/maternity", type: "Service" },
+    { title: "Maternity Indoor", description: "Climate-controlled studio with 35+ designer gowns", href: "/services/maternity-indoor", type: "Service" },
+    { title: "Maternity Outdoor", description: "Golden hour sunset maternity shoots in Pune", href: "/services/maternity-outdoor", type: "Service" },
+    { title: "Baby & Kids Shoot", description: "Delightful concept setups for babies and toddlers", href: "/services/baby", type: "Service" },
+    { title: "Baby Indoor Shoot", description: "Temperature-controlled themed baby sets", href: "/services/baby-indoor", type: "Service" },
+    { title: "Baby Outdoor Shoot", description: "Natural light outdoor kids photography", href: "/services/baby-outdoor", type: "Service" },
+    { title: "Newborn Photography", description: "Certified baby-safe newborn wrapping & basket setups", href: "/services/newborn", type: "Service" },
+    { title: "Theme Shoots", description: "Creative themed studio concepts & props", href: "/services/theme", type: "Service" },
+    { title: "Eyara Album", description: "Exclusive concept portfolio session", href: "/services/eyara", type: "Portfolio" },
+    { title: "Veena & Aniket Wedding", description: "Pimpri, Pune wedding portfolio story", href: "/portfolio/veena-aniket", type: "Portfolio" },
+    { title: "Ruchi & Pranav Wedding", description: "Mulshi Lake destination wedding portfolio", href: "/portfolio/ruchi-pranav", type: "Portfolio" },
+    { title: "Laveena & Yash Wedding", description: "Kalyani Nagar floral wedding portfolio", href: "/portfolio/laveena-yash", type: "Portfolio" },
+    { title: "Kunal & Niddhi Wedding", description: "Chinchwad candid wedding portfolio", href: "/portfolio/kunal-nidhhi", type: "Portfolio" },
   ];
 
   const filteredResults = searchQuery.trim()
-    ? searchableItems.filter((item) => {
-        const haystack = `${item.title} ${item.description} ${item.type}`.toLowerCase();
-        return haystack.includes(searchQuery.toLowerCase());
-      })
-    : searchableItems.slice(0, 6);
+    ? [
+        ...searchableItems.filter((item) => {
+          const haystack = `${item.title} ${item.description} ${item.type}`.toLowerCase();
+          return haystack.includes(searchQuery.toLowerCase());
+        }),
+        {
+          title: `Search Photo Frames for "${searchQuery.trim()}"`,
+          description: "Browse matching wooden, acrylic, and canvas frame designs",
+          href: `/photo-frames?search=${encodeURIComponent(searchQuery.trim())}`,
+          type: "Frames",
+        },
+      ]
+    : searchableItems.slice(0, 7);
 
   const handleSearchSelect = (item: { href: string }) => {
     setSearchOpen(false);
@@ -661,7 +686,7 @@ export default function Navbar() {
               },
               {
                 name: "Theme Shoots",
-                href: "/services/themes",
+                href: "/services/theme",
                 subs: []
               },
               {

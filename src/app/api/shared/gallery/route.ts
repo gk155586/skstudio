@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { atomicDb } from "@/app/lib/db";
+import { timingSafeCompareStrings } from "@/app/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const GALLERIES_FILE = path.join(process.cwd(), "data", "galleries.json");
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,21 +15,12 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Security token is missing" }, { status: 400 });
     }
 
-    if (!fs.existsSync(GALLERIES_FILE)) {
-      return NextResponse.json({ success: false, message: "No galleries exist yet" }, { status: 404 });
-    }
-
-    const fileContent = fs.readFileSync(GALLERIES_FILE, "utf8");
-    const galleries = JSON.parse(fileContent || "{}");
-
+    const galleries = atomicDb.readJson("galleries.json", {});
     let gallery: any = null;
 
-    // 1. Direct lookup by unique Gallery ID (Preferred)
     if (galleryId && galleries[galleryId]) {
       gallery = galleries[galleryId];
-    } 
-    // 2. Fallback to client-email matching (Compatibility)
-    else if (clientEmail) {
+    } else if (clientEmail) {
       gallery = Object.values(galleries).find((g: any) => g.clientEmail?.toLowerCase() === clientEmail);
     }
 
@@ -39,8 +28,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Requested gallery portfolio not found" }, { status: 404 });
     }
 
-    // Security token validation
-    if (gallery.token !== secToken) {
+    if (!gallery.token || !timingSafeCompareStrings(String(gallery.token), secToken)) {
       return NextResponse.json({ success: false, message: "Unauthorized access: invalid token" }, { status: 403 });
     }
 
@@ -49,11 +37,11 @@ export async function GET(req: NextRequest) {
       id: gallery.id,
       name: gallery.name || "Photography Session",
       client: gallery.clientEmail,
-      files: gallery.files || []
+      files: gallery.files || [],
     });
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Shared gallery query error:", error);
-    return NextResponse.json({ success: false, message: error.message || "Internal Server Error" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Internal Server Error";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

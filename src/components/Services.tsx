@@ -196,7 +196,8 @@ export default function Services() {
             const getImg = (idx: number) => {
               if (allImgs.length === 0) return "/img/gallery/wedding/wedding-cover.jpg";
               const rawUrl = allImgs[idx % allImgs.length];
-              return rawUrl ? encodeURI(rawUrl) : "/img/gallery/wedding/wedding-cover.jpg";
+              if (!rawUrl) return "/img/gallery/wedding/wedding-cover.jpg";
+              return rawUrl.startsWith("/api/") || rawUrl.includes("%") ? rawUrl : encodeURI(rawUrl);
             };
 
             return (

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { atomicDb } from "@/app/lib/db";
 import { sseHub } from "@/app/lib/sse";
-import { verifyJWT } from "@/app/lib/jwt";
+import { getVerifiedSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -11,30 +10,9 @@ function getMessages() {
 }
 
 async function saveMessages(messages: any[]) {
-  return await atomicDb.writeJson("messages.json", messages);
+  return atomicDb.writeJson("messages.json", messages);
 }
 
-async function getUserSession() {
-  const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("sk_session_jwt");
-  const sessionCookie = cookieStore.get("sk_session");
-
-  if (jwtCookie?.value) {
-    const payload = await verifyJWT(jwtCookie.value);
-    if (payload && payload.email) return payload;
-  }
-
-  if (sessionCookie?.value) {
-    try {
-      const session = JSON.parse(sessionCookie.value);
-      if (session && session.email) return session;
-    } catch {}
-  }
-
-  return null;
-}
-
-// Generate smart instant response for client inquiries
 function generateAutoReply(userMsg: string): string {
   const query = userMsg.toLowerCase();
 
@@ -52,7 +30,7 @@ function generateAutoReply(userMsg: string): string {
     return "📍 Studio Address: Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039. We are open Monday to Sunday!";
   }
 
-  return `Thank you for reaching out to SK Photo Studio Pune! We have logged your request. Our team will respond shortly. For urgent inquiries, WhatsApp us at +91 93071 12119.`;
+  return "Thank you for reaching out to SK Photo Studio Pune! We have logged your request. Our team will respond shortly. For urgent inquiries, WhatsApp us at +91 93071 12119.";
 }
 
 export async function GET(request: Request) {
@@ -61,8 +39,8 @@ export async function GET(request: Request) {
     const guestId = searchParams.get("guestId") || "";
     const markRead = searchParams.get("markRead") === "true";
 
-    const session = await getUserSession();
-    const userEmail = session ? session.email.toLowerCase() : "";
+    const session = await getVerifiedSession();
+    const userEmail = session?.email ? session.email.toLowerCase() : "";
     const targetIdentifier = userEmail || guestId.toLowerCase();
 
     if (!targetIdentifier) {
@@ -99,7 +77,7 @@ export async function GET(request: Request) {
       messages: threadMessages,
       unreadCount,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, message: "Failed to fetch messages" }, { status: 500 });
   }
 }
@@ -109,19 +87,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { guestId, messageText, name, phone } = body;
 
-    if (!messageText || !messageText.trim()) {
+    if (!messageText || !String(messageText).trim()) {
       return NextResponse.json({ success: false, message: "Message content cannot be empty" }, { status: 400 });
     }
 
-    const session = await getUserSession();
+    const session = await getVerifiedSession();
     const guestContact = (name || phone) ? `${name || "Guest"} (Ph: ${phone || "N/A"})` : "Guest Client";
-    const userEmail = session ? session.email : (guestId || "guest_" + Date.now());
-    const userName = session ? session.name : guestContact;
-    const userPhone = session ? (session.phone || session.mobile || "") : (phone || "");
+    const userEmail = session?.email ? session.email : (guestId || "guest_" + Date.now());
+    const userName = session?.name ? session.name : guestContact;
+    const userPhone = session ? (session.phone || "") : (phone || "");
 
     const allMessages = getMessages();
+    const cleanText = String(messageText).trim().slice(0, 2000);
 
-    // 1. Save user's incoming message
     const userMsg = {
       id: "msg-widget-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
       channel: "floating_widget",
@@ -131,7 +109,7 @@ export async function POST(request: Request) {
       recipientEmail: userEmail,
       recipientName: "SK Studio Admin",
       recipientPhone: userPhone,
-      body: messageText.trim(),
+      body: cleanText,
       timestamp: new Date().toISOString(),
       status: "delivered",
       isRead: false,
@@ -140,8 +118,7 @@ export async function POST(request: Request) {
 
     allMessages.push(userMsg);
 
-    // 2. Generate instant Automated Studio Reply
-    const autoReplyText = generateAutoReply(messageText.trim());
+    const autoReplyText = generateAutoReply(cleanText);
     const botMsg = {
       id: "msg-bot-" + (Date.now() + 1) + "-" + Math.random().toString(36).substring(2, 6),
       channel: "floating_widget",
@@ -162,7 +139,6 @@ export async function POST(request: Request) {
     const success = await saveMessages(allMessages);
 
     if (success) {
-      // 3. Update lastActiveAt if registered user
       if (session?.email) {
         try {
           const users = atomicDb.readJson("users.json", {});
@@ -174,7 +150,6 @@ export async function POST(request: Request) {
         } catch {}
       }
 
-      // 4. Broadcast SSE events to admin dashboard and clients for instant real-time sync
       sseHub.broadcast("message_received", userMsg);
       sseHub.broadcast("data_changed", { type: "message_received", data: userMsg });
 

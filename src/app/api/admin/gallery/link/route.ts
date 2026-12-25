@@ -1,32 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import crypto from "crypto";
 import { atomicDb } from "@/app/lib/db";
 import { sseHub } from "@/app/lib/sse";
+import { requireAdminSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
-const GALLERIES_FILE = path.join(process.cwd(), "data", "galleries.json");
-
-// Helper to load galleries
 function loadGalleries() {
-  if (fs.existsSync(GALLERIES_FILE)) {
-    try {
-      const content = fs.readFileSync(GALLERIES_FILE, "utf8");
-      return JSON.parse(content || "{}");
-    } catch (err) {
-      console.error("Error reading galleries file:", err);
-    }
-  }
-  return {};
+  return atomicDb.readJson("galleries.json", {});
 }
 
-// GET: List all galleries mapped to a client
 export async function GET(req: NextRequest) {
   try {
-    const searchParams = req.nextUrl.searchParams;
-    const clientEmail = searchParams.get("client")?.toLowerCase().trim();
+    const session = await requireAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
 
+    const clientEmail = req.nextUrl.searchParams.get("client")?.toLowerCase().trim();
     if (!clientEmail) {
       return NextResponse.json({ success: false, message: "Client parameter is required" }, { status: 400 });
     }
@@ -40,27 +31,30 @@ export async function GET(req: NextRequest) {
         token: g.token,
         filesCount: g.files?.length || 0,
         files: g.files || [],
-        createdAt: g.createdAt || new Date().toISOString()
+        createdAt: g.createdAt || new Date().toISOString(),
       }));
 
     return NextResponse.json({
       success: true,
       client: clientEmail,
-      galleries: clientGalleries
+      galleries: clientGalleries,
     });
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("GET galleries error:", error);
-    return NextResponse.json({ success: false, message: error.message || "Internal Server Error" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Internal Server Error";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
-// DELETE: Delete a specific file from a gallery session
 export async function DELETE(req: NextRequest) {
   try {
-    const searchParams = req.nextUrl.searchParams;
-    const galleryId = searchParams.get("galleryId");
-    const fileId = searchParams.get("fileId");
+    const session = await requireAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    const galleryId = req.nextUrl.searchParams.get("galleryId");
+    const fileId = req.nextUrl.searchParams.get("fileId");
 
     if (!galleryId || !fileId) {
       return NextResponse.json({ success: false, message: "galleryId and fileId are required" }, { status: 400 });
@@ -80,24 +74,26 @@ export async function DELETE(req: NextRequest) {
     }
 
     await atomicDb.writeJson("galleries.json", galleries);
-    
-    // Broadcast the real-time event to update the user view instantly
     sseHub.broadcast("data_changed", { type: "storage_updated" });
 
     return NextResponse.json({
       success: true,
-      message: "File deleted successfully from gallery session"
+      message: "File deleted successfully from gallery session",
     });
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("DELETE gallery file error:", error);
-    return NextResponse.json({ success: false, message: error.message || "Internal Server Error" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Internal Server Error";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
-// POST: Create a brand new unique gallery entry (returns a separate unique link)
 export async function POST(req: NextRequest) {
   try {
+    const session = await requireAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const clientEmail = body.client?.toLowerCase().trim();
     const galleryName = body.name?.trim() || "New Shoots Gallery";
@@ -107,16 +103,16 @@ export async function POST(req: NextRequest) {
     }
 
     const galleries = loadGalleries();
-    const galleryId = "gal-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7);
-    const token = Math.random().toString(36).substring(2, 8) + Math.random().toString(36).substring(2, 8);
+    const galleryId = "gal-" + Date.now() + "-" + crypto.randomBytes(3).toString("hex");
+    const token = crypto.randomBytes(12).toString("hex");
 
     const newGallery = {
       id: galleryId,
       name: galleryName,
-      clientEmail: clientEmail,
-      token: token,
+      clientEmail,
+      token,
       files: [],
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     galleries[galleryId] = newGallery;
@@ -128,15 +124,15 @@ export async function POST(req: NextRequest) {
       gallery: {
         id: galleryId,
         name: galleryName,
-        token: token,
+        token,
         filesCount: 0,
         files: [],
-        createdAt: newGallery.createdAt
-      }
+        createdAt: newGallery.createdAt,
+      },
     });
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("POST create gallery error:", error);
-    return NextResponse.json({ success: false, message: error.message || "Internal Server Error" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Internal Server Error";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

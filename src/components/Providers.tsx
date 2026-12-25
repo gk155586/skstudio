@@ -22,6 +22,7 @@ interface ThemeContextType {
 interface ContentContextType {
   content: any;
   loading: boolean;
+  realtimeTick: number;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -49,7 +50,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<Theme>("light");
   const [content, setContent] = useState<any>(null);
-  const [contentLoading, setContentLoading] = useState(false);
+  const [contentLoading, setContentLoading] = useState(true);
+  const [realtimeTick, setRealtimeTick] = useState(0);
   const [loaderActive, setLoaderActive] = useState(false);
 
   // Visual editor inline state
@@ -91,23 +93,21 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     fetchContent();
 
-    // Silent background auth session maintainer (prevents session expiration mid-usage)
-    const silentRefresh = () => {
-      fetch("/api/auth/refresh", { method: "POST" }).catch(() => {});
-    };
-    silentRefresh();
-    const refreshTimer = setInterval(silentRefresh, 15 * 60 * 1000); // 15 mins
-    window.addEventListener("focus", silentRefresh);
-
-    const eventSource = new EventSource("/api/public/events");
-    eventSource.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.action === "save_content" || data.type === "data_changed") {
-          fetchContent();
-        }
-      } catch (err) {}
-    };
+    let eventSource: EventSource | null = null;
+    if (!pathname?.startsWith("/admin")) {
+      eventSource = new EventSource("/api/public/events");
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.action === "save_content" || data.type === "data_changed" || data.type === "message_received") {
+            setRealtimeTick((t) => t + 1);
+            if (data.action === "save_content" || data.type === "data_changed") {
+              fetchContent();
+            }
+          }
+        } catch {}
+      };
+    }
 
     const handleMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === "UPDATE_PREVIEW_CONTENT") {
@@ -126,7 +126,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       const target = (e.target as HTMLElement).closest("button, a.btn-primary, a.btn-secondary, a.btn, .shutter-btn, .clickable");
       if (!target) return;
 
-      // EXCLUDE SEARCH BUTTON & SEARCH MODAL TRIGGERS
       if (
         target.classList.contains("btn-search") ||
         target.closest("[data-search-trigger]") ||
@@ -148,17 +147,19 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     document.addEventListener("click", handleGlobalButtonClick, true);
 
     return () => {
-      eventSource.close();
+      if (eventSource) eventSource.close();
       window.removeEventListener("message", handleMessage);
       document.removeEventListener("click", handleGlobalButtonClick, true);
     };
-  }, []);
+  }, [pathname]);
 
   // Dynamically inject custom visual styles and Google Fonts from content state
   useEffect(() => {
     if (typeof window === "undefined" || !content) return;
     let css = "";
     const fontsToLoad = new Set<string>();
+
+    const sanitizeCss = (val: unknown) => String(val ?? "").replace(/[;{}<>]/g, "").trim();
 
     const traverse = (obj: any, path: string) => {
       if (!obj || typeof obj !== "object") return;
@@ -177,19 +178,22 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
           let rules = "";
           if (styleObj.fontFamily && styleObj.fontFamily !== "inherit") {
-            rules += `font-family: '${styleObj.fontFamily}', sans-serif !important;\n`;
-            fontsToLoad.add(styleObj.fontFamily);
+            const safeFont = sanitizeCss(styleObj.fontFamily);
+            if (safeFont) {
+              rules += `font-family: '${safeFont}', sans-serif !important;\n`;
+              fontsToLoad.add(safeFont);
+            }
           }
-          if (styleObj.fontSize) {
-            rules += `font-size: ${styleObj.fontSize}px !important;\n`;
+          if (styleObj.fontSize && Number.isFinite(Number(styleObj.fontSize))) {
+            rules += `font-size: ${Number(styleObj.fontSize)}px !important;\n`;
           }
           if (styleObj.color) {
-            rules += `color: ${styleObj.color} !important;\n`;
+            rules += `color: ${sanitizeCss(styleObj.color)} !important;\n`;
           }
           if (styleObj.bold !== undefined) {
-            rules += `font-weight: ${styleObj.bold ? "bold" : (styleObj.fontWeight || "normal")} !important;\n`;
+            rules += `font-weight: ${styleObj.bold ? "bold" : (sanitizeCss(styleObj.fontWeight) || "normal")} !important;\n`;
           } else if (styleObj.fontWeight) {
-            rules += `font-weight: ${styleObj.fontWeight} !important;\n`;
+            rules += `font-weight: ${sanitizeCss(styleObj.fontWeight)} !important;\n`;
           }
           if (styleObj.italic !== undefined) {
             rules += `font-style: ${styleObj.italic ? "italic" : "normal"} !important;\n`;
@@ -198,11 +202,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             rules += `text-decoration: ${styleObj.underline ? "underline" : "none"} !important;\n`;
           }
           if (styleObj.alignment) {
-            rules += `text-align: ${styleObj.alignment} !important;\n`;
+            rules += `text-align: ${sanitizeCss(styleObj.alignment)} !important;\n`;
           }
 
           if (rules) {
-            css += `[data-edit-id="${targetPath}"] {\n${rules}}\n`;
+            css += `[data-edit-id="${sanitizeCss(targetPath)}"] {\n${rules}}\n`;
           }
         } else {
           traverse(obj[key], path ? `${path}.${key}` : key);
@@ -553,14 +557,16 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       infinite: false,
     });
 
+    let rafId = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
     };
   }, [isVisualEditor]);
@@ -587,7 +593,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, playLoader }}>
-      <ContentContext.Provider value={{ content, loading: contentLoading }}>
+      <ContentContext.Provider value={{ content, loading: contentLoading, realtimeTick }}>
         <div className="grain-overlay" />
         
         {/* Full-screen website loading overlay */}

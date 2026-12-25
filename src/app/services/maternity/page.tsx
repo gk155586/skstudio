@@ -1,9 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Layers, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "Maternity Photoshoot in Pune (Indoor & Outdoor)",
+  description:
+    "Luxury maternity photography in Pune with 35+ designer gowns, temperature-controlled indoor sets, and golden-hour outdoor shoots.",
+  alternates: { canonical: "/services/maternity" },
+};
 
 export default function MaternitySegmentPage() {
   const segments = [

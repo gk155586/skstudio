@@ -1,9 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Layers, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "Baby & Newborn Photography in Pune",
+  description:
+    "Certified-safe newborn, baby indoor, and outdoor kids photography sessions in Pune by SK Photo Studio.",
+  alternates: { canonical: "/services/baby" },
+};
 
 export default function BabySegmentPage() {
   const segments = [

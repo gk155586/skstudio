@@ -1,20 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
+import { findFirstExistingFile, resolveInsideDir, safeDecode, serveMediaFile } from "@/app/lib/media";
 
 export const dynamic = "force-dynamic";
 
 const UPLOADS_DIR = path.join(process.cwd(), "uploads");
 const PUBLIC_DIR = path.join(process.cwd(), "public");
-
-function safeDecode(str: string): string {
-  try {
-    return decodeURIComponent(str);
-  } catch {
-    return str;
-  }
-}
+const ALLOWED_IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif", ".mp4"]);
 
 export async function GET(
   req: NextRequest,
@@ -27,91 +20,54 @@ export async function GET(
       return new NextResponse("File Not Found", { status: 404 });
     }
 
-    const rawPath = pathSegments.map(s => safeDecode(s)).join("/");
-    const safeFilename = path.basename(safeDecode(pathSegments[pathSegments.length - 1]));
+    const decodedSegments = pathSegments.map((s) => safeDecode(s));
+    const rawPath = decodedSegments.join("/");
+    const lastSeg = decodedSegments[decodedSegments.length - 1] || "";
 
-    // Fast candidate locations array
+    // Reject path traversal or hidden dotfiles immediately
+    if (
+      decodedSegments.some((seg) => seg.includes("..") || seg.includes("\0") || seg.startsWith(".")) ||
+      !lastSeg
+    ) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+
+    const safeFilename = path.basename(lastSeg);
+
     const candidates = [
-      path.join(PUBLIC_DIR, "images", rawPath),
-      path.join(PUBLIC_DIR, "images", safeFilename),
-      path.join(UPLOADS_DIR, safeFilename),
-      path.join(PUBLIC_DIR, "img", safeFilename),
-      path.join(PUBLIC_DIR, "img", "blog", safeFilename),
-      path.join(PUBLIC_DIR, "img", "slid", safeFilename),
-      path.join(PUBLIC_DIR, "img", "clients", safeFilename),
+      resolveInsideDir(path.join(PUBLIC_DIR, "images"), rawPath),
+      resolveInsideDir(path.join(PUBLIC_DIR, "images"), safeFilename),
+      resolveInsideDir(UPLOADS_DIR, safeFilename),
+      resolveInsideDir(path.join(PUBLIC_DIR, "img"), rawPath),
+      resolveInsideDir(path.join(PUBLIC_DIR, "img"), safeFilename),
+      resolveInsideDir(path.join(PUBLIC_DIR, "img", "blog"), safeFilename),
+      resolveInsideDir(path.join(PUBLIC_DIR, "img", "slid"), safeFilename),
+      resolveInsideDir(path.join(PUBLIC_DIR, "img", "clients"), safeFilename),
     ];
 
-    for (const candidate of candidates) {
-      if (fs.existsSync(candidate)) {
-        try {
-          if (fs.statSync(candidate).isFile()) {
-            return serveFile(candidate, safeFilename);
-          }
-        } catch {
-          // Continue to next candidate
-        }
-      }
+    const matchedFile = await findFirstExistingFile(candidates);
+    if (matchedFile) {
+      return serveMediaFile(req, matchedFile, safeFilename, ALLOWED_IMAGE_EXTS);
     }
 
     // Timestamp-prefixed match in UPLOADS_DIR
     if (fs.existsSync(UPLOADS_DIR)) {
-      const uploadFiles = fs.readdirSync(UPLOADS_DIR);
+      const uploadFiles = await fs.promises.readdir(UPLOADS_DIR);
       const lowerSafe = safeFilename.toLowerCase();
-      const matchedUpload = uploadFiles.find(f =>
-        f.toLowerCase().endsWith(`-${lowerSafe}`) ||
-        f.toLowerCase() === lowerSafe
+      const matchedUpload = uploadFiles.find(
+        (f) => f.toLowerCase().endsWith(`-${lowerSafe}`) || f.toLowerCase() === lowerSafe
       );
       if (matchedUpload) {
-        const fullUploadPath = path.join(UPLOADS_DIR, matchedUpload);
-        if (fs.existsSync(fullUploadPath) && fs.statSync(fullUploadPath).isFile()) {
-          return serveFile(fullUploadPath, safeFilename);
+        const fullUploadPath = resolveInsideDir(UPLOADS_DIR, matchedUpload);
+        if (fullUploadPath) {
+          return serveMediaFile(req, fullUploadPath, safeFilename, ALLOWED_IMAGE_EXTS);
         }
       }
     }
 
     return new NextResponse("File Not Found", { status: 404 });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error serving /images path:", err);
-    return new NextResponse("File Not Found", { status: 404 });
-  }
-}
-
-async function serveFile(filePath: string, filename: string) {
-  try {
-    let fileBuffer = fs.readFileSync(filePath);
-    const ext = path.extname(filePath).toLowerCase();
-
-    let mimeType = "application/octet-stream";
-    const isImage = ext === ".jpg" || ext === ".jpeg" || ext === ".png" || ext === ".webp";
-
-    if (ext === ".jpg" || ext === ".jpeg") mimeType = "image/jpeg";
-    else if (ext === ".png") mimeType = "image/png";
-    else if (ext === ".webp") mimeType = "image/webp";
-    else if (ext === ".gif") mimeType = "image/gif";
-    else if (ext === ".svg") mimeType = "image/svg+xml";
-    else if (ext === ".mp4") mimeType = "video/mp4";
-
-    // Dynamic on-the-fly compression fallback if image buffer > 1MB
-    if (isImage && fileBuffer.length > 1024 * 1024) {
-      try {
-        fileBuffer = await sharp(fileBuffer)
-          .resize(1920, 1920, { fit: "inside", withoutEnlargement: true })
-          .jpeg({ quality: 82, progressive: true })
-          .toBuffer();
-        mimeType = "image/jpeg";
-      } catch (sharpErr) {
-        console.error("On-the-fly image compression failed:", sharpErr);
-      }
-    }
-
-    return new NextResponse(fileBuffer, {
-      headers: {
-        "Content-Type": mimeType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "Content-Disposition": `inline; filename="${filename}"`
-      }
-    });
-  } catch {
     return new NextResponse("File Not Found", { status: 404 });
   }
 }

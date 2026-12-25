@@ -53,6 +53,14 @@ export default function PhotoFramesPage() {
   const colors = ["all", "Gold", "Silver", "Black", "Oak Wood", "Dark Walnut", "Rose Gold", "White", "Platinum"];
   const sizes = ["all", "8\"x10\"", "12\"x18\"", "16\"x24\"", "20\"x30\"", "24\"x36\""];
 
+  // Read initial ?search= query param if navigated from site search
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const q = new URLSearchParams(window.location.search).get("search");
+      if (q) setSearch(q);
+    }
+  }, []);
+
   useEffect(() => {
     fetchFrames();
     // eslint-disable-next-line react-hooks/exhaustive-deps

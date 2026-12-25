@@ -16,7 +16,7 @@ export default function DedicatedTestimonialsPage() {
       rating: 5,
       date: "Pune • Recent Client",
       comment: "SK Photo Studio made our maternity shoot absolute magic! The gown collection is top class, and they handled our 15-day-old newborn with so much patience and care. The final canvas frames are hanging in our living room!",
-      avatar: "/img/gallery/maternity-indoor/maternity-indoor-cover.jpg",
+      avatar: "/img/gallery/maternity-indoor/maternity-indoor-cover.jpeg",
     },
     {
       name: "Aditya & Neha Kulkarni",

@@ -350,7 +350,7 @@ export default function CategoryGalleryView({
       {/* ─── FULL-SCREEN LIGHTBOX ─── */}
       {lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-[999999] bg-black/95 backdrop-blur-md flex items-center justify-center select-none p-2 sm:p-6"
+          className="lightbox-container fixed inset-0 z-[999999] bg-black/95 backdrop-blur-md flex items-center justify-center select-none p-2 sm:p-6"
           onClick={closeLightbox}
         >
           {/* Top Header Badge & Close Button */}
