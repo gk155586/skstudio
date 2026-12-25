@@ -23,7 +23,9 @@
     "isPopular": false,
     "isBestSeller": false,
     "isNew": false,
-    "images": [],
+    "images": [
+      "/img/gallery/wedding/wedding-cover.jpg"
+    ],
     "createdAt": "2026-07-08T04:18:27.580Z",
     "updatedAt": "2026-07-15T07:09:55.770Z"
   },
@@ -53,7 +55,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-08T03:18:27.582Z"
   },
@@ -82,7 +84,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01535_copy.jpg"
     ],
     "createdAt": "2026-07-08T02:18:27.582Z"
   },
@@ -112,7 +114,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00698_copy.jpg"
     ],
     "createdAt": "2026-07-08T01:18:27.582Z"
   },
@@ -142,7 +144,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-08T00:18:27.582Z"
   },
@@ -171,7 +173,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01555_copy.jpg"
     ],
     "createdAt": "2026-07-07T23:18:27.582Z"
   },
@@ -201,7 +203,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-07T22:18:27.582Z"
   },
@@ -230,7 +232,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-07T21:18:27.582Z"
   },
@@ -260,7 +262,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-07T20:18:27.582Z"
   },
@@ -290,7 +292,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-07T19:18:27.582Z"
   },
@@ -319,7 +321,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-07T18:18:27.582Z"
   },
@@ -349,7 +351,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-07T17:18:27.582Z"
   },
@@ -378,7 +380,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-07T16:18:27.582Z"
   },
@@ -408,7 +410,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-07T15:18:27.582Z"
   },
@@ -438,7 +440,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-07T14:18:27.582Z"
   },
@@ -467,7 +469,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-07T13:18:27.582Z"
   },
@@ -497,7 +499,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08547_copy.jpg"
     ],
     "createdAt": "2026-07-07T12:18:27.582Z"
   },
@@ -526,7 +528,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-07T11:18:27.582Z"
   },
@@ -556,7 +558,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-07T10:18:27.582Z"
   },
@@ -586,7 +588,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-07T09:18:27.582Z"
   },
@@ -615,7 +617,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-07T08:18:27.582Z"
   },
@@ -645,7 +647,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-07T07:18:27.582Z"
   },
@@ -674,7 +676,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01628_copy.jpg"
     ],
     "createdAt": "2026-07-07T06:18:27.582Z"
   },
@@ -704,7 +706,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08367_copy.jpg"
     ],
     "createdAt": "2026-07-07T05:18:27.582Z"
   },
@@ -734,7 +736,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-07T04:18:27.582Z"
   },
@@ -763,7 +765,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03271.JPG"
     ],
     "createdAt": "2026-07-07T03:18:27.582Z"
   },
@@ -793,7 +795,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-07T02:18:27.582Z"
   },
@@ -822,7 +824,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-07T01:18:27.582Z"
   },
@@ -852,7 +854,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-07T00:18:27.582Z"
   },
@@ -882,7 +884,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-06T23:18:27.582Z"
   },
@@ -911,7 +913,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-06T22:18:27.582Z"
   },
@@ -941,7 +943,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-06T21:18:27.582Z"
   },
@@ -970,7 +972,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-06T20:18:27.582Z"
   },
@@ -1000,7 +1002,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-06T19:18:27.582Z"
   },
@@ -1030,7 +1032,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-06T18:18:27.582Z"
   },
@@ -1059,7 +1061,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-06T17:18:27.582Z"
   },
@@ -1089,7 +1091,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00587_copy.jpg"
     ],
     "createdAt": "2026-07-06T16:18:27.582Z"
   },
@@ -1118,7 +1120,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-06T15:18:27.582Z"
   },
@@ -1148,7 +1150,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-06T14:18:27.582Z"
   },
@@ -1178,7 +1180,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-06T13:18:27.582Z"
   },
@@ -1207,7 +1209,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-06T12:18:27.582Z"
   },
@@ -1237,7 +1239,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-06T11:18:27.582Z"
   },
@@ -1266,7 +1268,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03274.JPG"
     ],
     "createdAt": "2026-07-06T10:18:27.582Z"
   },
@@ -1296,7 +1298,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08547_copy.jpg"
     ],
     "createdAt": "2026-07-06T09:18:27.582Z"
   },
@@ -1326,7 +1328,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-06T08:18:27.582Z"
   },
@@ -1355,7 +1357,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03293.JPG"
     ],
     "createdAt": "2026-07-06T07:18:27.582Z"
   },
@@ -1385,7 +1387,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-06T06:18:27.582Z"
   },
@@ -1414,7 +1416,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-06T05:18:27.582Z"
   },
@@ -1444,7 +1446,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-06T04:18:27.582Z"
   },
@@ -1474,7 +1476,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-06T03:18:27.582Z"
   },
@@ -1503,7 +1505,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-06T02:18:27.582Z"
   },
@@ -1533,7 +1535,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-06T01:18:27.582Z"
   },
@@ -1562,7 +1564,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-06T00:18:27.582Z"
   },
@@ -1592,7 +1594,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-05T23:18:27.582Z"
   },
@@ -1622,7 +1624,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-05T22:18:27.582Z"
   },
@@ -1651,7 +1653,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-05T21:18:27.582Z"
   },
@@ -1681,7 +1683,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00695_copy.jpg"
     ],
     "createdAt": "2026-07-05T20:18:27.582Z"
   },
@@ -1710,7 +1712,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-05T19:18:27.582Z"
   },
@@ -1740,7 +1742,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-05T18:18:27.582Z"
   },
@@ -1770,7 +1772,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-05T17:18:27.582Z"
   },
@@ -1799,7 +1801,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-05T16:18:27.582Z"
   },
@@ -1829,7 +1831,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-05T15:18:27.582Z"
   },
@@ -1858,7 +1860,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03295.JPG"
     ],
     "createdAt": "2026-07-05T14:18:27.582Z"
   },
@@ -1888,7 +1890,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00587_copy.jpg"
     ],
     "createdAt": "2026-07-05T13:18:27.582Z"
   },
@@ -1918,7 +1920,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-05T12:18:27.582Z"
   },
@@ -1947,7 +1949,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01509_copy.jpg"
     ],
     "createdAt": "2026-07-05T11:18:27.582Z"
   },
@@ -1977,7 +1979,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-05T10:18:27.582Z"
   },
@@ -2006,7 +2008,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-05T09:18:27.582Z"
   },
@@ -2036,7 +2038,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-05T08:18:27.582Z"
   },
@@ -2066,7 +2068,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-05T07:18:27.582Z"
   },
@@ -2095,7 +2097,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-05T06:18:27.582Z"
   },
@@ -2125,7 +2127,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-05T05:18:27.582Z"
   },
@@ -2154,7 +2156,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-05T04:18:27.582Z"
   },
@@ -2184,7 +2186,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-05T03:18:27.582Z"
   },
@@ -2214,7 +2216,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-05T02:18:27.582Z"
   },
@@ -2243,7 +2245,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-05T01:18:27.582Z"
   },
@@ -2273,7 +2275,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00713_copy.jpg"
     ],
     "createdAt": "2026-07-05T00:18:27.582Z"
   },
@@ -2302,7 +2304,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-04T23:18:27.582Z"
   },
@@ -2332,7 +2334,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-04T22:18:27.582Z"
   },
@@ -2362,7 +2364,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-04T21:18:27.582Z"
   },
@@ -2391,7 +2393,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-04T20:18:27.582Z"
   },
@@ -2421,7 +2423,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-04T19:18:27.582Z"
   },
@@ -2450,7 +2452,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01535_copy.jpg"
     ],
     "createdAt": "2026-07-04T18:18:27.582Z"
   },
@@ -2480,7 +2482,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00695_copy.jpg"
     ],
     "createdAt": "2026-07-04T17:18:27.582Z"
   },
@@ -2510,7 +2512,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-04T16:18:27.582Z"
   },
@@ -2539,7 +2541,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01555_copy.jpg"
     ],
     "createdAt": "2026-07-04T15:18:27.582Z"
   },
@@ -2569,7 +2571,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-04T14:18:27.582Z"
   },
@@ -2598,7 +2600,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-04T13:18:27.582Z"
   },
@@ -2628,7 +2630,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-04T12:18:27.582Z"
   },
@@ -2658,7 +2660,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-04T11:18:27.582Z"
   },
@@ -2687,7 +2689,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-04T10:18:27.582Z"
   },
@@ -2717,7 +2719,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-04T09:18:27.582Z"
   },
@@ -2746,7 +2748,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-04T08:18:27.582Z"
   },
@@ -2776,7 +2778,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-04T07:18:27.582Z"
   },
@@ -2806,7 +2808,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-04T06:18:27.582Z"
   },
@@ -2835,7 +2837,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-04T05:18:27.582Z"
   },
@@ -2865,7 +2867,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08456_copy.jpg"
     ],
     "createdAt": "2026-07-04T04:18:27.582Z"
   },
@@ -2894,7 +2896,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-04T03:18:27.582Z"
   },
@@ -2924,7 +2926,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-04T02:18:27.582Z"
   },
@@ -2954,7 +2956,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-04T01:18:27.582Z"
   },
@@ -2983,7 +2985,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-04T00:18:27.582Z"
   },
@@ -3013,7 +3015,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T23:18:27.582Z"
   },
@@ -3042,7 +3044,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01628_copy.jpg"
     ],
     "createdAt": "2026-07-03T22:18:27.582Z"
   },
@@ -3072,7 +3074,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00713_copy.jpg"
     ],
     "createdAt": "2026-07-03T21:18:27.582Z"
   },
@@ -3102,7 +3104,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T20:18:27.582Z"
   },
@@ -3131,7 +3133,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03271.JPG"
     ],
     "createdAt": "2026-07-03T19:18:27.582Z"
   },
@@ -3161,7 +3163,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T18:18:27.582Z"
   },
@@ -3190,7 +3192,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-03T17:18:27.582Z"
   },
@@ -3220,7 +3222,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-03T16:18:27.582Z"
   },
@@ -3250,7 +3252,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-03T15:18:27.582Z"
   },
@@ -3279,7 +3281,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-03T14:18:27.582Z"
   },
@@ -3309,7 +3311,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-03T13:18:27.582Z"
   },
@@ -3338,7 +3340,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-03T12:18:27.582Z"
   },
@@ -3368,7 +3370,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-03T11:18:27.582Z"
   },
@@ -3398,7 +3400,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-03T10:18:27.582Z"
   },
@@ -3427,7 +3429,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-03T09:18:27.583Z"
   },
@@ -3457,7 +3459,7 @@
     "isBestSeller": true,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-03T08:18:27.583Z"
   },
@@ -3486,7 +3488,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-03T07:18:27.583Z"
   },
@@ -3516,7 +3518,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-03T06:18:27.583Z"
   },
@@ -3546,7 +3548,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-03T05:18:27.583Z"
   },
@@ -3575,7 +3577,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T04:18:27.583Z"
   },
@@ -3605,7 +3607,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T03:18:27.583Z"
   },
@@ -3634,7 +3636,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03274.JPG"
     ],
     "createdAt": "2026-07-03T02:18:27.583Z"
   },
@@ -3664,7 +3666,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08456_copy.jpg"
     ],
     "createdAt": "2026-07-03T01:18:27.583Z"
   },
@@ -3694,7 +3696,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-03T00:18:27.583Z"
   },
@@ -3723,7 +3725,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03293.JPG"
     ],
     "createdAt": "2026-07-02T23:18:27.583Z"
   },
@@ -3753,7 +3755,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-02T22:18:27.583Z"
   },
@@ -3782,7 +3784,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-02T21:18:27.583Z"
   },
@@ -3812,7 +3814,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-02T20:18:27.583Z"
   },
@@ -3842,7 +3844,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-02T19:18:27.583Z"
   },
@@ -3871,7 +3873,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-02T18:18:27.583Z"
   },
@@ -3901,7 +3903,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-02T17:18:27.583Z"
   },
@@ -3930,7 +3932,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-02T16:18:27.583Z"
   },
@@ -3960,7 +3962,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-02T15:18:27.583Z"
   },
@@ -3990,7 +3992,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-02T14:18:27.583Z"
   },
@@ -4019,7 +4021,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-02T13:18:27.583Z"
   },
@@ -4049,7 +4051,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00694_copy.jpg"
     ],
     "createdAt": "2026-07-02T12:18:27.583Z"
   },
@@ -4078,7 +4080,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-02T11:18:27.583Z"
   },
@@ -4108,7 +4110,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-02T10:18:27.583Z"
   },
@@ -4138,7 +4140,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-02T09:18:27.583Z"
   },
@@ -4167,7 +4169,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-02T08:18:27.583Z"
   },
@@ -4197,7 +4199,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-02T07:18:27.583Z"
   },
@@ -4226,7 +4228,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03295.JPG"
     ],
     "createdAt": "2026-07-02T06:18:27.583Z"
   },
@@ -4256,7 +4258,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-02T05:18:27.583Z"
   },
@@ -4286,7 +4288,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-02T04:18:27.583Z"
   },
@@ -4315,7 +4317,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01509_copy.jpg"
     ],
     "createdAt": "2026-07-02T03:18:27.583Z"
   },
@@ -4345,7 +4347,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-02T02:18:27.583Z"
   },
@@ -4374,7 +4376,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-07-02T01:18:27.583Z"
   },
@@ -4404,7 +4406,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-02T00:18:27.583Z"
   },
@@ -4434,7 +4436,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-01T23:18:27.583Z"
   },
@@ -4463,7 +4465,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-01T22:18:27.583Z"
   },
@@ -4493,7 +4495,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-01T21:18:27.583Z"
   },
@@ -4522,7 +4524,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-01T20:18:27.583Z"
   },
@@ -4552,7 +4554,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-01T19:18:27.583Z"
   },
@@ -4582,7 +4584,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-01T18:18:27.583Z"
   },
@@ -4611,7 +4613,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-07-01T17:18:27.583Z"
   },
@@ -4641,7 +4643,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00698_copy.jpg"
     ],
     "createdAt": "2026-07-01T16:18:27.583Z"
   },
@@ -4670,7 +4672,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-07-01T15:18:27.583Z"
   },
@@ -4700,7 +4702,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-01T14:18:27.583Z"
   },
@@ -4730,7 +4732,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-01T13:18:27.583Z"
   },
@@ -4759,7 +4761,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-01T12:18:27.583Z"
   },
@@ -4789,7 +4791,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-07-01T11:18:27.583Z"
   },
@@ -4818,7 +4820,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01535_copy.jpg"
     ],
     "createdAt": "2026-07-01T10:18:27.583Z"
   },
@@ -4848,7 +4850,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00694_copy.jpg"
     ],
     "createdAt": "2026-07-01T09:18:27.583Z"
   },
@@ -4878,7 +4880,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-01T08:18:27.583Z"
   },
@@ -4907,7 +4909,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01555_copy.jpg"
     ],
     "createdAt": "2026-07-01T07:18:27.583Z"
   },
@@ -4937,7 +4939,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-07-01T06:18:27.583Z"
   },
@@ -4966,7 +4968,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-07-01T05:18:27.583Z"
   },
@@ -4996,7 +4998,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-07-01T04:18:27.583Z"
   },
@@ -5026,7 +5028,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-07-01T03:18:27.583Z"
   },
@@ -5055,7 +5057,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-07-01T02:18:27.583Z"
   },
@@ -5085,7 +5087,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-07-01T01:18:27.583Z"
   },
@@ -5114,7 +5116,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-07-01T00:18:27.583Z"
   },
@@ -5144,7 +5146,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-06-30T23:18:27.583Z"
   },
@@ -5174,7 +5176,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-06-30T22:18:27.583Z"
   },
@@ -5203,7 +5205,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-06-30T21:18:27.583Z"
   },
@@ -5233,7 +5235,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08367_copy.jpg"
     ],
     "createdAt": "2026-06-30T20:18:27.583Z"
   },
@@ -5262,7 +5264,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-06-30T19:18:27.583Z"
   },
@@ -5292,7 +5294,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-06-30T18:18:27.583Z"
   },
@@ -5322,7 +5324,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-06-30T17:18:27.583Z"
   },
@@ -5351,7 +5353,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-30T16:18:27.583Z"
   },
@@ -5381,7 +5383,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-06-30T15:18:27.583Z"
   },
@@ -5410,7 +5412,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-indoor/SK_01628_copy.jpg"
     ],
     "createdAt": "2026-06-30T14:18:27.583Z"
   },
@@ -5440,7 +5442,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_00698_copy.jpg"
     ],
     "createdAt": "2026-06-30T13:18:27.583Z"
   },
@@ -5470,7 +5472,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-30T12:18:27.583Z"
   },
@@ -5499,7 +5501,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03271.JPG"
     ],
     "createdAt": "2026-06-30T11:18:27.583Z"
   },
@@ -5529,7 +5531,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-30T10:18:27.583Z"
   },
@@ -5558,7 +5560,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_08338.JPG"
     ],
     "createdAt": "2026-06-30T09:18:27.583Z"
   },
@@ -5588,7 +5590,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-06-30T08:18:27.583Z"
   },
@@ -5618,7 +5620,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-06-30T07:18:27.583Z"
   },
@@ -5647,7 +5649,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-06-30T06:18:27.583Z"
   },
@@ -5677,7 +5679,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-06-30T05:18:27.583Z"
   },
@@ -5706,7 +5708,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/images/center_fixed.jpg"
     ],
     "createdAt": "2026-06-30T04:18:27.583Z"
   },
@@ -5736,7 +5738,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/images/right_fixed.jpg"
     ],
     "createdAt": "2026-06-30T03:18:27.583Z"
   },
@@ -5766,7 +5768,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/Themes/SK_00064.JPG"
     ],
     "createdAt": "2026-06-30T02:18:27.583Z"
   },
@@ -5795,7 +5797,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/Themes/SK_06328.JPG"
     ],
     "createdAt": "2026-06-30T01:18:27.583Z"
   },
@@ -5825,7 +5827,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08547_copy.jpg"
     ],
     "createdAt": "2026-06-30T00:18:27.583Z"
   },
@@ -5854,7 +5856,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/img/gallery/Themes/SK_09371.JPG"
     ],
     "createdAt": "2026-06-29T23:18:27.583Z"
   },
@@ -5884,7 +5886,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-06-29T22:18:27.583Z"
   },
@@ -5914,7 +5916,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-06-29T21:18:27.583Z"
   },
@@ -5943,7 +5945,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-29T20:18:27.583Z"
   },
@@ -5973,7 +5975,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=600"
+      "/img/gallery/pre-wedding/pre-wedding-cover.jpg"
     ],
     "createdAt": "2026-06-29T19:18:27.583Z"
   },
@@ -6002,7 +6004,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1580136579312-94651dfd596d?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03274.JPG"
     ],
     "createdAt": "2026-06-29T18:18:27.583Z"
   },
@@ -6032,7 +6034,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600"
+      "/img/gallery/family-photoshoot/SK_08367_copy.jpg"
     ],
     "createdAt": "2026-06-29T17:18:27.583Z"
   },
@@ -6062,7 +6064,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-29T16:18:27.583Z"
   },
@@ -6091,7 +6093,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=600"
+      "/img/gallery/baby-outdoor/1/SKO03293.JPG"
     ],
     "createdAt": "2026-06-29T15:18:27.583Z"
   },
@@ -6121,7 +6123,7 @@
     "isBestSeller": false,
     "isNew": true,
     "images": [
-      "https://images.unsplash.com/photo-1501472312651-726afd116ff1?q=80&w=600"
+      "/img/gallery/wedding/wedding-cover.jpg"
     ],
     "createdAt": "2026-06-29T14:18:27.583Z"
   },
@@ -6150,7 +6152,7 @@
     "isBestSeller": true,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=600"
+      "/images/frames-preview.jpg"
     ],
     "createdAt": "2026-06-29T13:18:27.583Z"
   },
@@ -6180,7 +6182,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=600"
+      "/images/row1_1_fixed.jpg"
     ],
     "createdAt": "2026-06-29T12:18:27.583Z"
   },
@@ -6210,7 +6212,7 @@
     "isBestSeller": false,
     "isNew": false,
     "images": [
-      "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?q=80&w=600"
+      "/images/row1_2_fixed_v2.jpg"
     ],
     "createdAt": "2026-06-29T11:18:27.583Z"
   }

@@ -16,14 +16,14 @@ export default function AdminLoginPage() {
   // Check if admin is already logged in
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data.success && data.user && data.user.role === "admin") {
-          window.location.href = "/admin";
+        if (data?.success && data.user?.role === "admin") {
+          router.replace("/admin");
         }
       })
       .catch(() => {});
-  }, []);
+  }, [router]);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,16 +46,16 @@ export default function AdminLoginPage() {
 
       const data = await res.json();
 
-      if (data.success && (data.user?.role === "admin" || data.user?.email?.toLowerCase() === "ganeshkalapadgk@gmail.com")) {
-        window.location.href = "/admin";
+      if (res.ok && data.success && data.user?.role === "admin") {
+        router.replace("/admin");
+        return;
       } else {
         setError(data.message || "Invalid Admin Security Credentials");
       }
     } catch (err) {
       setError("Admin authentication gateway error. Please try again.");
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   return (

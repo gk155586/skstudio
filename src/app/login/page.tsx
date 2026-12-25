@@ -27,17 +27,18 @@ export default function UserLoginPage() {
   const [regError, setRegError] = useState("");
   const [regLoading, setRegLoading] = useState(false);
 
-  // If user is already logged in, redirect to bookings
+  // If user is already logged in, redirect cleanly; prefetch target route
   useEffect(() => {
+    router.prefetch("/bookings");
     fetch("/api/auth/me")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data.success && data.user) {
-          window.location.href = "/bookings";
+        if (data?.success && data.user) {
+          router.replace("/bookings");
         }
       })
       .catch(() => {});
-  }, []);
+  }, [router]);
 
   // User Login handler
   const handleUserLogin = async (e: React.FormEvent) => {
@@ -66,16 +67,16 @@ export default function UserLoginPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        window.location.href = "/bookings";
+      if (response.ok && data.success) {
+        router.replace("/bookings");
+        return;
       } else {
         setLoginError(data.message || "Invalid email or password");
       }
     } catch (err) {
       setLoginError("An error occurred. Please try again.");
-    } finally {
-      setLoginLoading(false);
     }
+    setLoginLoading(false);
   };
 
   // User Register handler
@@ -120,16 +121,16 @@ export default function UserLoginPage() {
 
       const data = await response.json();
 
-      if (data.success) {
-        window.location.href = "/bookings";
+      if (response.ok && data.success) {
+        router.replace("/bookings");
+        return;
       } else {
         setRegError(data.message || "Registration failed");
       }
     } catch (err) {
       setRegError("An error occurred. Please try again.");
-    } finally {
-      setRegLoading(false);
     }
+    setRegLoading(false);
   };
 
   return (

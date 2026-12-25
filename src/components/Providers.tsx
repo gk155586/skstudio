@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
 import PageLoader from "@/components/PageLoader";
 import FloatingChatWidget from "@/components/FloatingChatWidget";
 import { 
@@ -90,11 +89,27 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const fetchedContentRef = useRef(false);
+
   useEffect(() => {
-    fetchContent();
+    const isAuthOrAdmin = pathname?.startsWith("/admin") || pathname === "/login";
+    const isFrame =
+      typeof window !== "undefined" &&
+      (window.location.search.includes("visual_editor=true") || window.name === "visual-editor-preview");
+
+    if (!isAuthOrAdmin) {
+      if (!fetchedContentRef.current) {
+        fetchedContentRef.current = true;
+        fetchContent();
+      }
+    } else {
+      setContentLoading(false);
+    }
 
     let eventSource: EventSource | null = null;
-    if (!pathname?.startsWith("/admin")) {
+    // Open persistent SSE only where real-time updates matter (Bookings portal or Visual Editor),
+    // preventing public browsing tabs/navigations from exhausting the browser's HTTP/1.1 connection pool.
+    if (pathname === "/bookings" || isFrame) {
       eventSource = new EventSource("/api/public/events");
       eventSource.onmessage = (event) => {
         try {
@@ -109,47 +124,32 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       };
     }
 
+    const closeSse = () => {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+    };
+
     const handleMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === "UPDATE_PREVIEW_CONTENT") {
         setContent(e.data.content);
       }
     };
     window.addEventListener("message", handleMessage);
+    window.addEventListener("pagehide", closeSse);
+    window.addEventListener("beforeunload", closeSse);
 
     if (typeof window !== "undefined") {
-      const isFrame = window.location.search.includes("visual_editor=true") || window.name === "visual-editor-preview";
       setIsVisualEditor(isFrame);
       if (isFrame) loadMediaLibrary();
     }
 
-    const handleGlobalButtonClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest("button, a.btn-primary, a.btn-secondary, a.btn, .shutter-btn, .clickable");
-      if (!target) return;
-
-      if (
-        target.classList.contains("btn-search") ||
-        target.closest("[data-search-trigger]") ||
-        target.getAttribute("aria-label")?.toLowerCase().includes("search") ||
-        target.querySelector(".lucide-search") ||
-        target.classList.contains("no-shutter") ||
-        target.classList.contains("switch") ||
-        target.closest(".switch")
-      ) {
-        return;
-      }
-
-      target.classList.add("firing");
-      setTimeout(() => {
-        target.classList.remove("firing");
-      }, 150);
-    };
-
-    document.addEventListener("click", handleGlobalButtonClick, true);
-
     return () => {
-      if (eventSource) eventSource.close();
+      closeSse();
       window.removeEventListener("message", handleMessage);
-      document.removeEventListener("click", handleGlobalButtonClick, true);
+      window.removeEventListener("pagehide", closeSse);
+      window.removeEventListener("beforeunload", closeSse);
     };
   }, [pathname]);
 
@@ -538,39 +538,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Enforce scroll fallback inside iframe
-  useEffect(() => {
-    if (typeof window === "undefined" || isVisualEditor) return;
-
-    // Skip smooth-scroll library on touch/mobile devices for instant 120Hz native touch response
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-    if (isMobile) return;
-
-    const lenis = new Lenis({
-      duration: 0.3,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-      infinite: false,
-    });
-
-    let rafId = 0;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [isVisualEditor]);
-
   const activeStyle = selectedEl ? {
     fontFamily: getStyleKey("fontFamily") || "inherit",
     fontSize: getStyleKey("fontSize") || "",
@@ -594,16 +561,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, playLoader }}>
       <ContentContext.Provider value={{ content, loading: contentLoading, realtimeTick }}>
-        <div className="grain-overlay" />
-        
         {/* Full-screen website loading overlay */}
         <PageLoader active={false} />
 
         {/* Render actual website */}
         {children}
 
-        {/* Global Round Floating Chat Widget (Hidden on Admin pages) */}
-        {!pathname?.startsWith("/admin") && <FloatingChatWidget />}
+        {/* Global Round Floating Chat Widget (Hidden on Admin & Login pages) */}
+        {!pathname?.startsWith("/admin") && pathname !== "/login" && <FloatingChatWidget />}
 
         {/* 4. DYNAMIC INLINE FLOATING BOX EDITOR OVERLAY */}
         {isVisualEditor && selectedEl && (

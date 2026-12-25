@@ -16,11 +16,83 @@ const SLUG_FOLDER_ALIASES: Record<string, string> = {
   "kunal-niddhi": "kunal-nidhhi",
 };
 
+const GALLERY_CATEGORY_MAP: Record<string, string> = {
+  eyara: "Eyara",
+  wedding: "wedding",
+  "pre-wedding": "pre-wedding",
+  haldi: "haldi",
+  "maternity-indoor": "maternity-indoor",
+  "maternity-outdoor": "maternity-outdoor",
+  "baby-indoor": "baby-indoor",
+  "baby-outdoor": "baby-outdoor",
+  newborn: "newborn",
+  "new-born": "new-born",
+  theme: "Themes",
+  themes: "Themes",
+  family: "family-photoshoot",
+  engagement: "Engagement-Photoshoot",
+  toddler: "toddler-photoshot",
+};
+
 const DETAILS_MAP: Record<string, { desc: string; date: string; category: string; location: string }> = {
   eyara: {
     desc: "An exquisite, high-concept photo session showcasing Eyara in elegant studio and themed environments.",
     date: "February 2026",
     category: "Featured Portfolio",
+    location: "SK Studio, Pune",
+  },
+  wedding: {
+    desc: "Editorial wedding rituals, bridal portraits, and candid family celebrations across Pune.",
+    date: "2025 – 2026 Season",
+    category: "Wedding Photography",
+    location: "Pune & Destination Venues",
+  },
+  "pre-wedding": {
+    desc: "Romantic golden-hour pre-wedding stories crafted in scenic hills, palaces, and custom sets.",
+    date: "2025 – 2026 Season",
+    category: "Pre-Wedding Stories",
+    location: "Lonavala, Mulshi & Pune",
+  },
+  haldi: {
+    desc: "Vibrant marigold splashes, joyous dance moments, and candid haldi celebration portraits.",
+    date: "2025 – 2026 Season",
+    category: "Haldi Celebrations",
+    location: "PCMC & Pune",
+  },
+  "maternity-indoor": {
+    desc: "Graceful studio maternity fine-art portraiture with designer gowns and controlled lighting.",
+    date: "2025 – 2026 Season",
+    category: "Indoor Maternity",
+    location: "SK Studio, Thergaon",
+  },
+  "maternity-outdoor": {
+    desc: "Natural-light outdoor maternity sessions framed amidst serene gardens and sunset landscapes.",
+    date: "2025 – 2026 Season",
+    category: "Outdoor Maternity",
+    location: "Pune Botanical & Scenic Spots",
+  },
+  "baby-indoor": {
+    desc: "Playful indoor baby milestone sessions with sanitized custom props and warm studio setups.",
+    date: "2025 – 2026 Season",
+    category: "Baby Indoor Shoots",
+    location: "SK Studio, Thergaon",
+  },
+  "baby-outdoor": {
+    desc: "Sunlit outdoor toddler and baby portraits capturing natural curiosity and pure laughter.",
+    date: "2025 – 2026 Season",
+    category: "Baby Outdoor Shoots",
+    location: "Pimpri-Chinchwad & Pune",
+  },
+  newborn: {
+    desc: "Gentle newborn portraits photographed in temperature-controlled baskets and soft wraps.",
+    date: "2025 – 2026 Season",
+    category: "Newborn Portraiture",
+    location: "SK Studio Nursery Zone, Pune",
+  },
+  theme: {
+    desc: "Custom handcrafted backdrop builds and whimsical editorial themes for babies and families.",
+    date: "2025 – 2026 Season",
+    category: "Theme Concept Shoots",
     location: "SK Studio, Pune",
   },
   "veena-aniket": {
@@ -62,36 +134,55 @@ function formatTitleFromSlug(slug: string): string {
     .join(" & ");
 }
 
-function getPortfolioImages(slug: string): string[] {
-  const publicDir = path.join(process.cwd(), "public");
+function collectImagesRecursive(dir: string, publicDir: string, limit = 24): string[] {
+  const results: string[] = [];
+  if (!fs.existsSync(dir)) return results;
 
-  if (slug === "eyara") {
-    const eyaraDir = path.join(publicDir, "img", "gallery", "Eyara");
-    if (fs.existsSync(eyaraDir)) {
-      return fs
-        .readdirSync(eyaraDir)
-        .filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f))
-        .sort()
-        .map((f) => `/img/gallery/Eyara/${f}`);
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => {
+    const na = parseInt(a.name, 10);
+    const nb = parseInt(b.name, 10);
+    if (!isNaN(na) && !isNaN(nb)) return na - nb;
+    return a.name.localeCompare(b.name);
+  });
+
+  for (const entry of entries) {
+    if (results.length >= limit) break;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectImagesRecursive(full, publicDir, limit - results.length));
+    } else if (/\.(jpg|jpeg|png|webp)$/i.test(entry.name)) {
+      const rel = "/" + path.relative(publicDir, full).replace(/\\/g, "/");
+      results.push(rel);
     }
   }
+  return results;
+}
+
+function getPortfolioImages(slug: string): string[] {
+  const publicDir = path.join(process.cwd(), "public");
 
   const folderName = SLUG_FOLDER_ALIASES[slug] || slug;
   const weddingDir = path.join(publicDir, "img", "wedding-seg", folderName);
   if (fs.existsSync(weddingDir)) {
-    return fs
-      .readdirSync(weddingDir)
-      .filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f))
-      .sort((a, b) => {
-        const na = parseInt(a, 10);
-        const nb = parseInt(b, 10);
-        if (!isNaN(na) && !isNaN(nb)) return na - nb;
-        return a.localeCompare(b);
-      })
-      .map((f) => `/img/wedding-seg/${folderName}/${f}`);
+    const coupleImgs = collectImagesRecursive(weddingDir, publicDir, 30);
+    if (coupleImgs.length > 0) return coupleImgs;
   }
 
-  return Array.from({ length: 15 }, (_, i) => `/img/wedding-seg/${folderName}/${i + 1}.jpg`);
+  const galleryFolder = GALLERY_CATEGORY_MAP[slug] || folderName;
+  const galleryDir = path.join(publicDir, "img", "gallery", galleryFolder);
+  if (fs.existsSync(galleryDir)) {
+    const catImgs = collectImagesRecursive(galleryDir, publicDir, 24);
+    if (catImgs.length > 0) return catImgs;
+  }
+
+  return [
+    "/img/gallery/wedding/wedding-cover.jpg",
+    "/img/gallery/pre-wedding/pre-wedding-cover.jpg",
+    "/img/gallery/haldi/haldi-cover.jpg",
+    "/img/gallery/maternity-indoor/maternity-indoor-cover.jpeg",
+    "/img/gallery/newborn/newborn-cover.jpeg",
+    "/img/gallery/Themes/SK_00064.JPG",
+  ];
 }
 
 export async function generateStaticParams() {
@@ -100,7 +191,14 @@ export async function generateStaticParams() {
     ? fs.readdirSync(weddingBase, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
     : [];
 
-  const all = Array.from(new Set(["eyara", "kunal-niddhi", ...dynamicSlugs]));
+  const all = Array.from(
+    new Set([
+      "eyara",
+      "kunal-niddhi",
+      ...Object.keys(GALLERY_CATEGORY_MAP),
+      ...dynamicSlugs,
+    ])
+  );
   return all.map((slug) => ({ slug }));
 }
 

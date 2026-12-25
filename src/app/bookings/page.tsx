@@ -100,13 +100,17 @@ export default function BookingsPage() {
   const [selectedBooking, setSelectedBooking] = useState<BookingSummary | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
-  // Check auth and fetch bookings
+  // Check auth and fetch bookings in parallel
   useEffect(() => {
     const checkAuthAndFetchBookings = async () => {
       try {
-        const meResponse = await fetch("/api/auth/me");
+        const [meResponse, bookingsResponse] = await Promise.all([
+          fetch("/api/auth/me"),
+          fetch("/api/bookings"),
+        ]);
+
         if (!meResponse.ok) {
-          router.push("/login");
+          router.replace("/login");
           return;
         }
 
@@ -114,12 +118,13 @@ export default function BookingsPage() {
         if (meData.success && meData.user) {
           setSession(meData.user);
 
-          // Fetch user bookings
-          const bookingsResponse = await fetch("/api/bookings");
-          const bookingsData = await bookingsResponse.json();
-
-          if (bookingsData.success) {
-            setBookings(bookingsData.bookings || []);
+          if (bookingsResponse.ok) {
+            const bookingsData = await bookingsResponse.json();
+            if (bookingsData.success) {
+              setBookings(bookingsData.bookings || []);
+            } else {
+              setError("Failed to load bookings");
+            }
           } else {
             setError("Failed to load bookings");
           }
@@ -127,7 +132,7 @@ export default function BookingsPage() {
       } catch (err) {
         console.error("Error:", err);
         setError("An error occurred");
-        router.push("/login");
+        router.replace("/login");
       } finally {
         setLoading(false);
       }

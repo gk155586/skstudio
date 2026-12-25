@@ -49,16 +49,24 @@ export async function requireAdminSession(): Promise<SessionPayload | null> {
   return session;
 }
 
+export function isSecureRequest(request?: Request): boolean {
+  if (!request) return false;
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (proto) return proto === "https";
+  return request.url.startsWith("https://");
+}
+
 export async function attachSessionCookies(
   response: NextResponse,
-  sessionObj: SessionPayload
+  sessionObj: SessionPayload,
+  request?: Request
 ): Promise<NextResponse> {
   const token = await signJWT(sessionObj, SESSION_MAX_AGE_SECONDS * 1000);
-  const isProd = process.env.NODE_ENV === "production";
+  const secure = isSecureRequest(request);
 
   response.cookies.set(SESSION_JWT_COOKIE, token, {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
@@ -67,7 +75,7 @@ export async function attachSessionCookies(
   // Clear legacy unsigned cookie if present so nothing trusts unsigned JSON
   response.cookies.set(LEGACY_SESSION_COOKIE, "", {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: 0,

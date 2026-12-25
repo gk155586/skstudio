@@ -116,7 +116,10 @@ export async function middleware(request: NextRequest) {
           )
         );
       } else {
-        return applySecurityHeaders(NextResponse.redirect(new URL("/admin/login", request.url)));
+        const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+        const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || request.nextUrl.protocol.replace(":", "") || "http";
+        const redirectTarget = host ? new URL("/admin/login", `${proto}://${host}`) : new URL("/admin/login", request.url);
+        return applySecurityHeaders(NextResponse.redirect(redirectTarget, 302));
       }
     }
   }

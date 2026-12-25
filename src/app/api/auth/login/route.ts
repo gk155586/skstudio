@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hashPassword, verifyPassword, timingSafeCompareStrings } from "@/app/lib/auth";
+import { hashPasswordAsync, verifyPasswordAsync, timingSafeCompareStrings } from "@/app/lib/auth";
 import { ADMIN_IDENTIFIERS, PRIMARY_ADMIN_EMAIL, STUDIO_INFO } from "@/app/lib/config";
 import { getUsers, saveUsers, findUserByIdentifier } from "@/app/lib/users";
 import { attachSessionCookies } from "@/app/lib/session";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       const storedAdminHash = users["admin"]?.password;
 
       const matchesEnvPw = Boolean(envAdminPw && timingSafeCompareStrings(password, envAdminPw));
-      const matchesStoredHash = Boolean(storedAdminHash && verifyPassword(password, storedAdminHash));
+      const matchesStoredHash = !matchesEnvPw && Boolean(storedAdminHash && await verifyPasswordAsync(password, storedAdminHash));
 
       if (!matchesEnvPw && !matchesStoredHash) {
         return NextResponse.json(
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         email: PRIMARY_ADMIN_EMAIL,
         name: "Ganesh Kalapad (Admin)",
         phone: STUDIO_INFO.phone,
-        password: storedAdminHash || hashPassword(password),
+        password: storedAdminHash || await hashPasswordAsync(password),
         role: "admin",
         isActive: true,
         isOnline: true,
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         user: sessionObj,
       });
 
-      return attachSessionCookies(response, sessionObj);
+      return attachSessionCookies(response, sessionObj, request);
     }
 
     // 2. Standard Client User Authentication Branch
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
     const [userId, user] = userEntry;
 
-    if (!user.password || !verifyPassword(password, user.password)) {
+    if (!user.password || !(await verifyPasswordAsync(password, user.password))) {
       return NextResponse.json(
         { success: false, message: "Invalid email/mobile or password" },
         { status: 401 }
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
       user: sessionObj,
     });
 
-    return attachSessionCookies(response, sessionObj);
+    return attachSessionCookies(response, sessionObj, request);
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(

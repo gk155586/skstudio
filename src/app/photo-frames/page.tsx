@@ -445,9 +445,9 @@ export default function PhotoFramesPage() {
                 >
                   <div className="relative aspect-[4/5] bg-black overflow-hidden flex items-center justify-center cursor-pointer" onClick={() => { setSelectedFrame(frame); setZoomScale(1); }}>
                     <img 
-                      src={frame.images?.[0] || "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=400"} 
+                      src={frame.images?.[0] || "/images/frames-preview.jpg"} 
                       alt={frame.name}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -528,7 +528,7 @@ export default function PhotoFramesPage() {
             <div className="w-full md:w-1/2 flex flex-col gap-4">
               <div className="relative aspect-[4/5] bg-black rounded-2xl overflow-hidden flex items-center justify-center border border-[var(--card-border)]">
                 <img 
-                  src={selectedFrame.images?.[0] || "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=600"} 
+                  src={selectedFrame.images?.[0] || "/images/frames-preview.jpg"} 
                   alt={selectedFrame.name}
                   className="max-w-full max-h-full object-contain transition-transform duration-200"
                   style={{ transform: `scale(${zoomScale})` }}

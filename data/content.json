@@ -31,11 +31,11 @@
         "label": "sk_studio_pune_1735912861_3537415932190140930_63216979904"
       },
       {
-        "url": "/images/SK_00521.jpg - Copy.jpeg",
+        "url": "/images/SK_00521.jpg.jpeg",
         "label": "SK_00521.jpg - Copy"
       },
       {
-        "url": "/images/SK_00633 copy.jpg - Copy.jpeg",
+        "url": "/images/SK_00633 copy.jpg.jpeg",
         "label": "SK_00633 copy.jpg - Copy"
       }
     ]
@@ -142,7 +142,12 @@
       "id": "srv-wedding",
       "title": "Wedding Segment",
       "description": "Premium cinematic wedding films and photography covering traditional, candid, and destination stories.",
-      "details": ["Multiple Sessions (Up to 12 Hours)", "Drone Coverage & Raw Files", "Cinematography & Cinematic Teasers", "3 Bound Albums Included"],
+      "details": [
+        "Multiple Sessions (Up to 12 Hours)",
+        "Drone Coverage & Raw Files",
+        "Cinematography & Cinematic Teasers",
+        "3 Bound Albums Included"
+      ],
       "image": "/img/gallery/wedding/wedding-cover.jpg",
       "slug": "wedding"
     },
@@ -150,7 +155,12 @@
       "id": "srv-prewedding",
       "title": "Pre-Wedding Shoot",
       "description": "Stunning couples portraits shot on premium sets and scenic outdoor locations around Pune.",
-      "details": ["Curated Backdrops & Locations", "Outfits & Makeup Services", "Instagram Reels & Cinematic Cuts", "Delivery in 30 Days"],
+      "details": [
+        "Curated Backdrops & Locations",
+        "Outfits & Makeup Services",
+        "Instagram Reels & Cinematic Cuts",
+        "Delivery in 30 Days"
+      ],
       "image": "/img/gallery/pre-wedding/pre-wedding-cover.jpg",
       "slug": "pre-wedding"
     },
@@ -158,7 +168,12 @@
       "id": "srv-maternity-indoor",
       "title": "Maternity Indoor",
       "description": "Elegant pregnancy portraiture showcasing the journey of motherhood in premium gown collections in our climate-controlled studio.",
-      "details": ["35+ Gown Selection Access", "Bespoke Prop Sets", "Private Comfort Changing Rooms", "15 Retouched High-End Edits"],
+      "details": [
+        "35+ Gown Selection Access",
+        "Bespoke Prop Sets",
+        "Private Comfort Changing Rooms",
+        "15 Retouched High-End Edits"
+      ],
       "image": "/img/gallery/maternity-indoor/maternity-indoor-cover.jpeg",
       "slug": "maternity-indoor"
     },
@@ -166,7 +181,12 @@
       "id": "srv-maternity-outdoor",
       "title": "Maternity Outdoor",
       "description": "Scenic, glowing natural light maternity portraits captured at Pune's most beautiful lakes and custom private farms.",
-      "details": ["Golden Hour Sunset Sessions", "Drone Reels & Cinematic Footage", "Outdoors Gown Fitting Assistant", "All Raw Conversions Delivered"],
+      "details": [
+        "Golden Hour Sunset Sessions",
+        "Drone Reels & Cinematic Footage",
+        "Outdoors Gown Fitting Assistant",
+        "All Raw Conversions Delivered"
+      ],
       "image": "/img/gallery/maternity-outdoor/1/SKO00321.JPG",
       "slug": "maternity-outdoor"
     },
@@ -174,7 +194,12 @@
       "id": "srv-baby-indoor",
       "title": "Baby Indoor",
       "description": "Delightful baby indoor studio sessions with sterilized themed props and temperature-controlled settings.",
-      "details": ["Curated toddler props", "Organic safe wraps & fabrics", "Temperature-controlled floor", "High-res edited frames"],
+      "details": [
+        "Curated toddler props",
+        "Organic safe wraps & fabrics",
+        "Temperature-controlled floor",
+        "High-res edited frames"
+      ],
       "image": "/img/gallery/baby-indoor/IMG_2457.JPG.jpeg",
       "slug": "baby-indoor"
     },
@@ -182,7 +207,12 @@
       "id": "srv-baby-outdoor",
       "title": "Baby Outdoor",
       "description": "Vibrant baby outdoor photography capturing playful giggles and candid moments amidst green parks and sunny fields.",
-      "details": ["Natural daylight shooting", "Sterilized themed toys", "Candid sibling highlights", "Layflat digital album delivery"],
+      "details": [
+        "Natural daylight shooting",
+        "Sterilized themed toys",
+        "Candid sibling highlights",
+        "Layflat digital album delivery"
+      ],
       "image": "/img/gallery/baby-outdoor/1/SKO03266.JPG",
       "slug": "baby-outdoor"
     },
@@ -190,7 +220,12 @@
       "id": "srv-newborn",
       "title": "Newborn Shoot",
       "description": "Capturing the purest initial days of your newborn in safe wrapping styles by certified baby safety handlers.",
-      "details": ["Certified Newborn Safety Handlers", "Classic basket and nest themes", "Parent and baby sibling portrait captures", "Premium wooden frame prints"],
+      "details": [
+        "Certified Newborn Safety Handlers",
+        "Classic basket and nest themes",
+        "Parent and baby sibling portrait captures",
+        "Premium wooden frame prints"
+      ],
       "image": "/img/gallery/newborn/newborn-cover.jpeg",
       "slug": "newborn"
     },
@@ -198,7 +233,12 @@
       "id": "srv-frames",
       "title": "Custom Photo Frames",
       "description": "Premium handcrafted photo frames, available in various sizes and finishes to preserve your memories.",
-      "details": ["Premium Wood & Acrylic", "Custom Sizes", "Matte & Glossy Finishes", "Fast Delivery"],
+      "details": [
+        "Premium Wood & Acrylic",
+        "Custom Sizes",
+        "Matte & Glossy Finishes",
+        "Fast Delivery"
+      ],
       "image": "/images/frames-preview.jpg",
       "slug": "photo-frames"
     }
@@ -490,112 +530,6 @@
       "                                Preview Support"
     ]
   ],
-  "services": [
-    {
-      "id": "srv-wedding",
-      "title": "Wedding Segment",
-      "description": "Premium cinematic wedding films and photography covering traditional, candid, and destination stories.",
-      "details": [
-        "Multiple Sessions (Up to 12 Hours)",
-        "Drone Coverage & Raw Files",
-        "Cinematography & Cinematic Teasers",
-        "3 Bound Albums Included"
-      ],
-      "image": "/img/blog/s1.jpg",
-      "slug": "wedding"
-    },
-    {
-      "id": "srv-prewedding",
-      "title": "Pre-Wedding Shoot",
-      "description": "Stunning couples portraits shot on premium sets and scenic outdoor locations around Pune.",
-      "details": [
-        "Curated Backdrops & Locations",
-        "Outfits & Makeup Services",
-        "Instagram Reels & Cinematic Cuts",
-        "Delivery in 30 Days"
-      ],
-      "image": "/img/blog/s2.jpg",
-      "slug": "pre-wedding"
-    },
-    {
-      "id": "srv-maternity-indoor",
-      "title": "Maternity Indoor",
-      "description": "Elegant pregnancy portraiture showcasing the journey of motherhood in premium gown collections in our climate-controlled studio.",
-      "details": [
-        "35+ Gown Selection Access",
-        "Bespoke Prop Sets",
-        "Private Comfort Changing Rooms",
-        "15 Retouched High-End Edits"
-      ],
-      "image": "/img/blog/s4.jpg",
-      "slug": "maternity-indoor"
-    },
-    {
-      "id": "srv-maternity-outdoor",
-      "title": "Maternity Outdoor",
-      "description": "Scenic, glowing natural light maternity portraits captured at Pune's most beautiful lakes and custom private farms.",
-      "details": [
-        "Golden Hour Sunset Sessions",
-        "Drone Reels & Cinematic Footage",
-        "Outdoors Gown Fitting Assistant",
-        "All Raw Conversions Delivered"
-      ],
-      "image": "/img/blog/s5.jpg",
-      "slug": "maternity-outdoor"
-    },
-    {
-      "id": "srv-baby-indoor",
-      "title": "Baby Indoor",
-      "description": "Delightful baby indoor studio sessions with sterilized themed props and temperature-controlled settings.",
-      "details": [
-        "Curated toddler props",
-        "Organic safe wraps & fabrics",
-        "Temperature-controlled floor",
-        "High-res edited frames"
-      ],
-      "image": "/img/blog/s6.jpg",
-      "slug": "baby-indoor"
-    },
-    {
-      "id": "srv-baby-outdoor",
-      "title": "Baby Outdoor",
-      "description": "Vibrant baby outdoor photography capturing playful giggles and candid moments amidst green parks and sunny fields.",
-      "details": [
-        "Natural daylight shooting",
-        "Sterilized themed toys",
-        "Candid sibling highlights",
-        "Layflat digital album delivery"
-      ],
-      "image": "/img/gallery/baby-outdoor/1/SKO03266.JPG",
-      "slug": "baby-outdoor"
-    },
-    {
-      "id": "srv-newborn",
-      "title": "Newborn Shoot",
-      "description": "Capturing the purest initial days of your newborn in safe wrapping styles by certified baby safety handlers.",
-      "details": [
-        "Certified Newborn Safety Handlers",
-        "Classic basket and nest themes",
-        "Parent and baby sibling portrait captures",
-        "Premium wooden frame prints"
-      ],
-      "image": "/img/blog/s7.jpg",
-      "slug": "newborn"
-    },
-    {
-      "id": "srv-frames",
-      "title": "Custom Photo Frames",
-      "description": "Premium handcrafted photo frames, available in various sizes and finishes to preserve your memories.",
-      "details": [
-        "Premium Wood & Acrylic",
-        "Custom Sizes",
-        "Matte & Glossy Finishes",
-        "Fast Delivery"
-      ],
-      "image": "/images/frames-preview.jpg",
-      "slug": "photo-frames"
-    }
-  ],
   "about": {
     "tag": "CONFIDENT STUDIO STORY",
     "title": "Crafting Unforgettable Visual Stories. Professional Excellence.",
@@ -665,7 +599,7 @@
       "id": "t-2",
       "name": "Anisha Gopinathan",
       "role": "Google Reviews",
-      "avatar": "/images/props/harley-boy.jpg",
+      "avatar": "/img/gallery/Themes/SK_00064.JPG",
       "rating": 5,
       "text": "We had an amazing experience for our maternity photoshoot! Unfortunately, I couldn't travel to the studio but the team was so helpful they came for a home shoot with all required equipment and props and captured beautiful pictures. The photographer was incredibly talented and made us feel so comfortable throughout.",
       "textStyle": {

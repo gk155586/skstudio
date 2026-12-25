@@ -153,20 +153,47 @@ export default function AdminPage() {
     } catch (err) {}
   };
 
-  // Check auth status on load
+  // Check auth status & fetch initial telemetry in parallel for instant dashboard startup
   useEffect(() => {
-    const fetchSession = async () => {
+    const fetchSessionAndData = async () => {
       try {
-        const response = await fetch("/api/auth/me");
-        if (response.ok) {
-          const data = await response.json();
-          const emailLower = (data.user?.email || "").toLowerCase();
-          const isAdminSession = data.success && data.user && (data.user.role === "admin" || emailLower === "ganeshkalapadgk@gmail.com" || emailLower === "admin");
-          
+        const [meResponse, dataResponse] = await Promise.all([
+          fetch("/api/auth/me"),
+          fetch(`/api/admin/data?t=${Date.now()}`, { cache: "no-store" }),
+        ]);
+
+        if (meResponse.ok) {
+          const data = await meResponse.json();
+          const isAdminSession = Boolean(data.success && data.user?.role === "admin");
+
           if (isAdminSession) {
             setIsAuthenticated(true);
             setSession(data.user);
-            fetchDashboardData();
+
+            if (dataResponse.ok) {
+              const dashData = await dataResponse.json();
+              if (dashData.success) {
+                setBookings(dashData.bookings || []);
+                setPackages(dashData.packages || []);
+                setUsers(dashData.users || []);
+                setCoupons(dashData.coupons || []);
+                setOrders(dashData.orders || []);
+                setReviews(dashData.reviews || []);
+                setEnquiries(dashData.enquiries || []);
+                const msgs = dashData.messages || [];
+                setMessages(msgs);
+                setAuditLogs(dashData.auditLogs || []);
+                setContent(dashData.content || null);
+                if (dashData.settings) setSettings(dashData.settings);
+                if (dashData.crew) setCrew(dashData.crew);
+                const uniqClients = Array.from(new Set(msgs.map((m: any) => m.recipientEmail))).filter(Boolean);
+                if (uniqClients.length > 0) {
+                  setSelectedClient((prev) => prev || (uniqClients[0] as string));
+                }
+              }
+            } else {
+              await fetchDashboardData();
+            }
           } else {
             setIsAuthenticated(false);
           }
@@ -179,17 +206,17 @@ export default function AdminPage() {
         setLoading(false);
       }
     };
-    fetchSession();
+    fetchSessionAndData();
   }, []);
 
-  // 1. Establish SSE Client connection + Hybrid 5-second Polling for 100% Real-Time Delivery
+  // 1. Establish SSE Client connection + 15-second Polling fallback for background sync
   useEffect(() => {
     if (!isAuthenticated) return;
     
-    // Polling fallback every 5 seconds (non-blocking background sync)
+    // Polling fallback every 15 seconds (non-blocking background sync)
     const pollTimer = setInterval(() => {
       fetchDashboardData(true);
-    }, 5000);
+    }, 15000);
 
     let eventSource: EventSource | null = null;
     let reconnectTimeout: NodeJS.Timeout | null = null;
@@ -346,21 +373,16 @@ export default function AdminPage() {
         setOrders(data.orders || []);
         setReviews(data.reviews || []);
         setEnquiries(data.enquiries || []);
-        setMessages(data.messages || []);
+        const msgs = data.messages || [];
+        setMessages(msgs);
         setAuditLogs(data.auditLogs || []);
         setContent(data.content || null);
         if (data.settings) setSettings(data.settings);
         if (data.crew) setCrew(data.crew);
-        
-        // Load messages separately
-        const msgResponse = await fetch(`/api/admin/messages?t=${Date.now()}`, { cache: "no-store" });
-        const msgData = await msgResponse.json();
-        if (msgData.success) {
-          setMessages(msgData.messages || []);
-          const uniqClients = Array.from(new Set((msgData.messages || []).map((m: any) => m.recipientEmail))).filter(Boolean);
-          if (uniqClients.length > 0) {
-            setSelectedClient((prev) => prev || (uniqClients[0] as string));
-          }
+
+        const uniqClients = Array.from(new Set(msgs.map((m: any) => m.recipientEmail))).filter(Boolean);
+        if (uniqClients.length > 0) {
+          setSelectedClient((prev) => prev || (uniqClients[0] as string));
         }
       }
     } catch (err) {
@@ -380,8 +402,7 @@ export default function AdminPage() {
         body: JSON.stringify({ email: username, password }),
       });
       const data = await res.json();
-      const emailLower = (data.user?.email || "").toLowerCase();
-      const isAdminLogin = data.success && (data.user?.role === "admin" || emailLower === "ganeshkalapadgk@gmail.com");
+      const isAdminLogin = Boolean(res.ok && data.success && data.user?.role === "admin");
 
       if (isAdminLogin) {
         setIsAuthenticated(true);

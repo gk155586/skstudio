@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { sseHub } from "@/app/lib/sse";
 import { requireAdminSession } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await requireAdminSession();
     if (!session) {
@@ -15,6 +15,23 @@ export async function GET() {
     }
 
     const clientId = "admin-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7);
+    let pingInterval: NodeJS.Timeout | null = null;
+    let cleanedUp = false;
+
+    const cleanup = (controller?: ReadableStreamDefaultController) => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      if (pingInterval) {
+        clearInterval(pingInterval);
+        pingInterval = null;
+      }
+      sseHub.removeClient(clientId);
+      if (controller) {
+        try {
+          controller.close();
+        } catch {}
+      }
+    };
 
     const responseStream = new ReadableStream({
       start(controller) {
@@ -25,9 +42,19 @@ export async function GET() {
             encoder.encode(`event: handshake\ndata: ${JSON.stringify({ clientId, status: "connected" })}\n\n`)
           );
         } catch {}
+
+        request.signal.addEventListener("abort", () => cleanup(controller), { once: true });
+
+        pingInterval = setInterval(() => {
+          try {
+            controller.enqueue(encoder.encode(`:ping\n\n`));
+          } catch {
+            cleanup(controller);
+          }
+        }, 15000);
       },
       cancel() {
-        sseHub.removeClient(clientId);
+        cleanup();
       },
     });
 

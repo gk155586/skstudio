@@ -58,22 +58,6 @@ img {
   image-orientation: from-image;
 }
 
-/* Mobile Hardware Acceleration & Instant Ultra-Fast Image Rendering */
-img {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
-@media (max-width: 768px) {
-  .service-preview-container,
-  .mobile-service-preview-container,
-  .lightbox-container {
-    will-change: transform;
-    transform: translateZ(0);
-  }
-}
-
 /* Continuous Button Bounce on Hover (Opt-in via .btn-bounce class) */
 @keyframes hover-bounce {
   0%, 100% {
@@ -130,17 +114,9 @@ html.lenis {
   pointer-events: none;
 }
 
-/* Film Grain Overlay */
+/* Lightweight non-blocking overlay marker */
 .grain-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.02;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  display: none;
 }
 
 
@@ -978,8 +954,7 @@ html.lenis {
   animation: autoFloatUpDown 3.2s ease-in-out infinite;
 }
 
-/* ─── Global Shutter Firing Button Effect (Applied to all buttons except search) ─── */
-button:not(.btn-search):not([data-search-trigger]),
+/* ─── Global Shutter Firing Button Effect (Opt-in classes, zero global button clipping) ─── */
 a.btn-primary,
 a.btn-secondary,
 a.btn,
@@ -987,11 +962,9 @@ a.btn,
 .btn-primary,
 .btn-secondary,
 .shutter-btn {
-  position: relative !important;
-  overflow: hidden !important;
-  clip-path: inset(0 0 0 0 round 9999px) !important;
-  isolation: isolate;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, background-color 0.2s ease;
 }
 
 

@@ -40,36 +40,17 @@ interface GalleryImageCardProps {
 }
 
 // Native React Image Card with instant 60fps rendering & zero scroll blur
-function GalleryImageCard({ idx, url, title, openLightbox, pad }: GalleryImageCardProps) {
-  const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-      setLoaded(true);
-    }
-  }, [url]);
-
+function GalleryImageCard({ idx, url, title, openLightbox }: GalleryImageCardProps) {
   return (
     <div
-      className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900 border border-[var(--card-border)] shadow-md group cursor-pointer active:scale-95 transition-all duration-300 select-none"
+      className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-100 border border-[var(--card-border)] shadow-md group cursor-pointer active:scale-95 transition-transform duration-200 select-none"
       onClick={(e) => openLightbox(idx, e)}
     >
-      {!loaded && (
-        <div className="absolute inset-0 bg-neutral-800 animate-pulse flex items-center justify-center z-0">
-          <div className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
-        </div>
-      )}
       <img
-        ref={imgRef}
         src={url}
-        loading={idx < 4 ? "eager" : "lazy"}
+        loading={idx < 6 ? "eager" : "lazy"}
         decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(true)}
-        className={`w-full h-full object-cover transition-opacity duration-300 relative z-10 ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
+        className="w-full h-full object-cover relative z-10 block"
         alt={`${title} Frame ${idx + 1}`}
       />
     </div>

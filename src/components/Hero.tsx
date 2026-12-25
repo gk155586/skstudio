@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { useTheme, useContent } from "@/components/Providers";
@@ -8,7 +8,6 @@ import { useTheme, useContent } from "@/components/Providers";
 export default function Hero() {
   const { theme } = useTheme();
   const { content } = useContent();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isFiring, setIsFiring] = useState(false);
 
   const heroContent = content?.hero;
@@ -27,90 +26,15 @@ export default function Hero() {
     }
   };
 
-  useEffect(() => {
-    // Only run expensive canvas loop on desktop screens to save mobile CPU & battery
-    if (typeof window === "undefined" || window.innerWidth < 768) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const handleResize = () => {
-      if (window.innerWidth < 768) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", handleResize);
-
-    const mouse = { x: width / 2, y: height / 2, tx: width / 2, ty: height / 2 };
-    const handleMouseMove = (e: MouseEvent) => {
-      mouse.tx = e.clientX;
-      mouse.ty = e.clientY;
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-
-    const blobs = [
-      { x: width * 0.25, y: height * 0.25, r: 250, vx: 0.5, vy: 0.3, color: "rgba(209, 176, 108, 0.15)" },
-      { x: width * 0.75, y: height * 0.75, r: 350, vx: -0.3, vy: -0.5, color: "rgba(139, 157, 131, 0.1)" },
-      { x: width * 0.5, y: height * 0.5, r: 300, vx: 0.2, vy: -0.4, color: "rgba(100, 100, 200, 0.05)" },
-    ];
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-      mouse.x += (mouse.tx - mouse.x) * 0.08;
-      mouse.y += (mouse.ty - mouse.y) * 0.08;
-
-      blobs.forEach((blob) => {
-        blob.x += blob.vx;
-        blob.y += blob.vy;
-
-        if (blob.x - blob.r < 0 || blob.x + blob.r > width) blob.vx *= -1;
-        if (blob.y - blob.r < 0 || blob.y + blob.r > height) blob.vy *= -1;
-
-        const targetX = blob.x + (mouse.x - width / 2) * 0.05;
-        const targetY = blob.y + (mouse.y - height / 2) * 0.05;
-
-        const grad = ctx.createRadialGradient(targetX, targetY, 0, targetX, targetY, blob.r);
-        grad.addColorStop(0, blob.color);
-        grad.addColorStop(1, "rgba(6, 8, 12, 0)");
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(targetX, targetY, blob.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      const mouseGrad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 150);
-      mouseGrad.addColorStop(0, "rgba(209, 176, 108, 0.08)");
-      mouseGrad.addColorStop(1, "rgba(6, 8, 12, 0)");
-      ctx.fillStyle = mouseGrad;
-      ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 150, 0, Math.PI * 2);
-      ctx.fill();
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
-
   return (
     <section
       id="home"
       className="relative w-full bg-[#0a0a0a] text-white overflow-hidden select-none"
     >
-      <canvas ref={canvasRef} className="hidden md:block absolute inset-0 pointer-events-none z-0" />
+      <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_25%_25%,rgba(209,176,108,0.12),transparent_45%),radial-gradient(circle_at_75%_75%,rgba(139,157,131,0.08),transparent_50%)]"
+      />
 
       {/* ═══════════════════════════════════════════════════ */}
       {/* MOBILE VIEW — Image only, NO text, pushed below top bar */}
@@ -164,7 +88,10 @@ export default function Hero() {
             data-edit-id="hero.backgroundImage"
             src={heroContent?.backgroundImage || "/images/hero-desktop.jpg"}
             alt="SK Studio Pune Hero"
-            className="w-full h-full object-cover object-center transition-all duration-500"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-black/30 pointer-events-none" />
         </div>

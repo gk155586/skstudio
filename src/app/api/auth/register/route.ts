@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hashPassword } from "@/app/lib/auth";
+import { hashPasswordAsync } from "@/app/lib/auth";
 import { ADMIN_IDENTIFIERS } from "@/app/lib/config";
 import { getUsers, saveUsers } from "@/app/lib/users";
 import { attachSessionCookies } from "@/app/lib/session";
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
     const nowIso = new Date().toISOString();
     const userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const hashedPassword = hashPassword(password);
+    const hashedPassword = await hashPasswordAsync(password);
 
     const userObjToSave = {
       id: userId,
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
 
-    await attachSessionCookies(response, userSessionObj);
+    await attachSessionCookies(response, userSessionObj, request);
 
     sseHub.broadcast("data_changed", {
       type: "new_user",

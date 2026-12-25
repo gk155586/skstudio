@@ -3,7 +3,7 @@ import { getVerifiedSession, attachSessionCookies } from "@/app/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const session = await getVerifiedSession();
 
@@ -28,7 +28,7 @@ export async function POST() {
       user: cleanSessionObj,
     });
 
-    return attachSessionCookies(response, cleanSessionObj);
+    return attachSessionCookies(response, cleanSessionObj, request);
   } catch (error) {
     console.error("Token refresh error:", error);
     return NextResponse.json(
