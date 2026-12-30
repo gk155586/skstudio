@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import SocialHandleBadges from "@/components/SocialHandleBadges";
 import { Phone, Mail, MapPin, Clock, MessageSquare, Send, CheckCircle2, Sparkles } from "lucide-react";
 
 export default function DedicatedContactPage() {
@@ -147,6 +148,13 @@ export default function DedicatedContactPage() {
                       <h4 className="text-sm font-bold text-[var(--foreground)]">Working Hours</h4>
                       <p className="text-xs text-neutral-600 mt-0.5">Monday – Sunday (Open All Day)</p>
                     </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-[var(--card-border)] flex flex-col gap-3">
+                    <h4 className="text-xs font-bold uppercase tracking-wider font-mono text-[var(--foreground)]">
+                      Connect Instantly (Tap Icon)
+                    </h4>
+                    <SocialHandleBadges />
                   </div>
                 </div>
               </Reveal>
