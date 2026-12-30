@@ -3,7 +3,6 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Work from "@/components/Work";
 import Services from "@/components/Services";
-import StudioShowcase from "@/components/StudioShowcase";
 import PackagesShowcase, { type StudioPackage } from "@/components/PackagesShowcase";
 import About from "@/components/About";
 import Process from "@/components/Process";
@@ -33,7 +32,6 @@ export default function Home() {
         <Hero />
         <Work />
         <Services />
-        <StudioShowcase />
         <PackagesShowcase initialPackages={activePackages} />
         <About />
         <Process />

@@ -39,7 +39,7 @@ export default function Services() {
     { src: "/img/gallery/baby-indoor/SK_08278.JPG", label: "Theme Props", href: "/services/theme" },
     { src: "/img/gallery/baby-outdoor/SK_00539.jpg", label: "Park Portraits", href: "/services/baby-outdoor" },
     { src: "/img/gallery/baby-indoor/SK_01928_copy.jpg", label: "Cozy Studio", href: "/services/baby-indoor" },
-    { src: "/img/gallery/wedding/wedding-cover.jpg", label: "Wedding Segment", href: "/services/wedding" },
+    { src: "/images/row4_last_fixed.jpg", label: "Wedding Segment", href: "/services/wedding" },
   ];
 
   const dynamicUrls: string[] = [];
@@ -68,7 +68,7 @@ export default function Services() {
     tile: { src: string; label: string; href: string },
     alt: string,
     sizes: string,
-    imgClass = "object-cover object-center",
+    imgClass = "object-cover object-[50%_18%]",
     roundedClass = ""
   ) => (
     <Link
@@ -104,7 +104,7 @@ export default function Services() {
     { src: "/img/gallery/pre-wedding/pre-wedding-cover.jpg", title: "Pre-Wedding Couple", href: "/services/pre-wedding" },
     { src: "/images/center_fixed.jpg", title: "Studio Portrait", href: "/services/theme" },
     { src: "/images/right_fixed.jpg", title: "Theme Concept", href: "/services/theme" },
-    { src: "/img/gallery/wedding/wedding-cover.jpg", title: "Wedding Moments", href: "/services/wedding" },
+    { src: "/images/row4_last_fixed.jpg", title: "Wedding Moments", href: "/services/wedding" },
     { src: "/img/gallery/newborn/newborn-cover.jpeg", title: "Pure Newborn", href: "/services/newborn" },
   ];
 
@@ -163,7 +163,7 @@ export default function Services() {
                 getTile(3, undefined, "Baby Outdoor", "/services/baby-outdoor"),
                 "Candid Studio Session",
                 "40vw",
-                "object-cover object-center",
+                "object-cover object-[50%_18%]",
                 "rounded-tr-[4.5rem] rounded-br-[1.5rem] rounded-tl-xl shadow-md"
               )}
             </Reveal>
@@ -193,7 +193,7 @@ export default function Services() {
                 getTile(7, "/images/center_fixed.jpg", "Bespoke Studio", "/services/eyara"),
                 "Signature Studio Art",
                 "30vw",
-                "object-cover object-center",
+                "object-cover object-[50%_18%]",
                 "rounded-xl rounded-tr-[5rem] shadow-lg"
               )}
             </Reveal>
@@ -259,7 +259,7 @@ export default function Services() {
                       getTile(14, "/images/row3_last_fixed.jpg", "Wedding Stories", "/services/wedding"),
                       "Wedding Highlights",
                       "12vw",
-                      "object-cover object-bottom"
+                      "object-cover object-[50%_20%]"
                     )}
                   </div>
                 </div>
@@ -321,7 +321,7 @@ export default function Services() {
                 fill
                 sizes="50vw"
                 loading={idx < 2 ? "eager" : "lazy"}
-                className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="object-cover object-[50%_18%] group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-2.5 flex items-end justify-between gap-1">
                 <div className="flex flex-col min-w-0">

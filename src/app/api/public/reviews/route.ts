@@ -63,16 +63,16 @@ export async function POST(req: NextRequest) {
     const shootType = String(body?.shootType || "Studio Photoshoot").trim();
     const ratingNum = Math.min(5, Math.max(1, Math.round(Number(body?.rating) || 5)));
 
-    if (name.length < 2 || name.length > 80) {
+    if (!name || name.length > 80) {
       return NextResponse.json(
-        { success: false, message: "Please provide your valid full name (2–80 characters)." },
+        { success: false, message: "Please enter your name (1–80 characters)." },
         { status: 400 }
       );
     }
 
-    if (comment.length < 8 || comment.length > 1000) {
+    if (!comment || comment.length > 1500) {
       return NextResponse.json(
-        { success: false, message: "Please share a review between 8 and 1000 characters." },
+        { success: false, message: "Please write your review feedback before submitting (up to 1500 characters)." },
         { status: 400 }
       );
     }

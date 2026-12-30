@@ -43,14 +43,14 @@ export async function GET(req: NextRequest) {
     const widthRaw = parseInt(req.nextUrl.searchParams.get("w") || "1200", 10);
     const width = Number.isFinite(widthRaw) ? Math.min(Math.max(widthRaw, 48), 1920) : 1200;
 
-    const qualityRaw = parseInt(req.nextUrl.searchParams.get("q") || "80", 10);
-    const quality = Number.isFinite(qualityRaw) ? Math.min(Math.max(qualityRaw, 40), 95) : 80;
+    const qualityRaw = parseInt(req.nextUrl.searchParams.get("q") || "90", 10);
+    const quality = Number.isFinite(qualityRaw) ? Math.min(Math.max(qualityRaw, 50), 96) : 90;
 
     const accept = req.headers.get("accept") || "";
     const supportsWebp = accept.includes("image/webp");
     const targetFormat = supportsWebp ? "webp" : ext === ".png" ? "png" : "jpeg";
 
-    const etag = `"${stat.size}-${Math.floor(stat.mtimeMs)}-${width}-${quality}-${targetFormat}"`;
+    const etag = `"${stat.size}-${Math.floor(stat.mtimeMs)}-${width}-${quality}-${targetFormat}-v2"`;
     if (req.headers.get("if-none-match") === etag) {
       return new NextResponse(null, {
         status: 304,
@@ -86,10 +86,11 @@ export async function GET(req: NextRequest) {
     try {
       const pipeline = sharp(rawBuf)
         .rotate()
-        .resize(width, undefined, { fit: "inside", withoutEnlargement: true });
+        .resize(width, undefined, { fit: "inside", withoutEnlargement: true })
+        .sharpen({ sigma: 0.45 });
 
       if (targetFormat === "webp") {
-        outBuf = await pipeline.webp({ quality, effort: 3 }).toBuffer();
+        outBuf = await pipeline.webp({ quality, effort: 4, smartSubsample: false }).toBuffer();
         mimeType = "image/webp";
       } else if (targetFormat === "png") {
         outBuf = await pipeline.png({ quality, compressionLevel: 8 }).toBuffer();

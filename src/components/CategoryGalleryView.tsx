@@ -129,10 +129,10 @@ function ShootAlbumCard({
   );
 }
 
-function toFastLightboxSrc(url?: string, width = 1280): string {
+function toFastLightboxSrc(url?: string, width = 1440): string {
   if (!url) return "";
   if (url.startsWith("/images/") || url.startsWith("/img/")) {
-    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=82`;
+    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=90`;
   }
   if (url.startsWith("/api/admin/gallery/file")) {
     return url.includes("w=") ? url : `${url}${url.includes("?") ? "&" : "?"}w=${width}`;

@@ -4,10 +4,10 @@ import React, { useState, useEffect, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import StudioImage from "@/components/StudioImage";
 
-function toFastLightboxSrc(url?: string, width = 1280): string | undefined {
+function toFastLightboxSrc(url?: string, width = 1440): string | undefined {
   if (!url) return undefined;
   if (url.startsWith("/images/") || url.startsWith("/img/")) {
-    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=82`;
+    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=90`;
   }
   if (url.startsWith("/api/admin/gallery/file")) {
     return url.includes("w=") ? url : `${url}${url.includes("?") ? "&" : "?"}w=${width}`;
@@ -74,7 +74,7 @@ export default function PortfolioGalleryClient({
               alt={`${title} Session Shot ${idx + 1}`}
               fill
               loading={idx < 3 ? "eager" : "lazy"}
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="object-cover object-[50%_18%] transition-transform duration-700 group-hover:scale-105"
               sizes="(max-width: 768px) 50vw, 33vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3">

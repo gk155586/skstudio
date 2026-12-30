@@ -276,7 +276,6 @@ export default function Navbar() {
     { title: "Home", description: "Welcome, highlights, and studio overview", href: "/", type: "Page" },
     { title: "Photoshoot Packages & Pricing", description: "Transparent pricing & custom shoot tiers", href: "/#packages", type: "Packages" },
     { title: "Build Your Custom Photoshoot Plan & Budget", description: "Custom quote estimator with indoor/outdoor & optional budget", href: "/#quote-estimator", type: "Planner" },
-    { title: "Raw vs Edited Retouch Comparison", description: "Interactive before and after exposure slider", href: "/#retouch-compare", type: "Showcase" },
     { title: "Google Maps Reviews & Stories", description: "Verified client testimonials & Google Maps studio rating", href: "/#testimonials", type: "Reviews" },
     { title: "About SK Studio Pune", description: "Our story, 5+ years excellence, and creative team", href: "/about", type: "Page" },
     { title: "Portfolio Vault", description: "Browse all wedding, maternity, baby, and theme shoots", href: "/portfolio", type: "Page" },

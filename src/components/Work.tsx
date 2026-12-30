@@ -40,7 +40,7 @@ const defaultCategories = [
     name: "Wedding Shoot",
     subtitle: "Timeless rituals & 4K films",
     category: "wedding" as const,
-    image: "/img/gallery/wedding/wedding-cover.jpg",
+    image: "/images/row4_last_fixed.jpg",
     badge: "8K Cinema",
   },
   {
@@ -210,7 +210,7 @@ export default function Work() {
                     alt={item.title}
                     fill
                     loading={idx < 3 ? "eager" : "lazy"}
-                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover object-[50%_18%] transition-transform duration-500 group-hover:scale-105"
                     sizes="42vw"
                   />
                   <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[8px] font-mono uppercase text-[#d1b06c] font-bold">
@@ -259,7 +259,7 @@ export default function Work() {
                     alt={item.title}
                     fill
                     loading={idx < 3 ? "eager" : "lazy"}
-                    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108"
+                    className="object-cover object-[50%_18%] transition-transform duration-700 ease-out group-hover:scale-108"
                     sizes="(max-width: 1024px) 50vw, 33vw"
                   />
 

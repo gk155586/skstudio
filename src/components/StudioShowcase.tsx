@@ -13,22 +13,22 @@ interface SamplePair {
 
 const COMPARE_SAMPLES: SamplePair[] = [
   {
-    id: "maternity",
-    label: "Maternity Portrait",
-    src: "/img/gallery/maternity-indoor/maternity-indoor-cover.jpeg",
-    alt: "Maternity portrait raw vs master color grade comparison",
+    id: "eyara",
+    label: "Baby Theme Cinema",
+    src: "/img/gallery/Eyara/SK_09102_copy.jpg",
+    alt: "Baby theme studio portrait raw vs master color grade comparison",
   },
   {
-    id: "prewedding",
-    label: "Pre-Wedding Cinema",
-    src: "/img/gallery/pre-wedding/pre-wedding-cover.jpg",
-    alt: "Pre-wedding cinema raw vs color grade comparison",
+    id: "wedding",
+    label: "Bride & Groom Editorial",
+    src: "/img/slid/4.JPG",
+    alt: "Wedding couple raw vs fine-art color grade comparison",
   },
   {
-    id: "baby",
-    label: "Baby Studio Set",
-    src: "/img/gallery/baby-indoor/IMG_2457.JPG.jpeg",
-    alt: "Baby studio portrait raw vs retouch comparison",
+    id: "themes",
+    label: "Outdoor Setup",
+    src: "/img/gallery/Themes/SK_00064.JPG",
+    alt: "Outdoor baby tent set raw vs retouch comparison",
   },
 ];
 
@@ -108,7 +108,7 @@ export default function StudioShowcase() {
               } catch {}
             }}
             onPointerCancel={() => setIsDragging(false)}
-            className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[600px] rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl select-none touch-none cursor-ew-resize"
+            className="relative w-full max-w-5xl mx-auto aspect-[3/2] max-h-[640px] rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl select-none touch-none cursor-ew-resize"
           >
             {/* Native range input overlay guarantees cursor, tap, touch drag, and keyboard arrows always work */}
             <input
@@ -128,9 +128,10 @@ export default function StudioShowcase() {
                 src={activeSample.src}
                 alt={`${activeSample.alt} — Edited Exposure`}
                 fill
+                quality={94}
                 loading="eager"
                 draggable={false}
-                sizes="(max-width: 768px) 100vw, 1152px"
+                sizes="(max-width: 768px) 100vw, 1024px"
                 className="object-cover object-center contrast-[1.06] saturate-[1.12] brightness-[1.03]"
               />
               <span className="absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#d1b06c]/40 text-[10px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#d1b06c] font-bold">
@@ -147,9 +148,10 @@ export default function StudioShowcase() {
                 src={activeSample.src}
                 alt={`${activeSample.alt} — Unedited Exposure`}
                 fill
+                quality={94}
                 loading="eager"
                 draggable={false}
-                sizes="(max-width: 768px) 100vw, 1152px"
+                sizes="(max-width: 768px) 100vw, 1024px"
                 className="object-cover object-center brightness-[0.86] contrast-[0.76] saturate-[0.58]"
               />
               <span className="absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-[10px] sm:text-xs font-mono uppercase tracking-[0.18em] text-neutral-200 font-semibold">

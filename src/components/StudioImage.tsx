@@ -42,6 +42,7 @@ export default function StudioImage({
         />
       )}
       <Image
+        quality={90}
         {...rest}
         src={imgSrc}
         alt={alt}
