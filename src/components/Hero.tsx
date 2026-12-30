@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import StudioImage from "@/components/StudioImage";
 import { useContent } from "@/components/Providers";
 
@@ -19,11 +20,11 @@ const MOBILE_FALLBACK_SLIDES = [
 ];
 
 const SLIDE_INTERVAL_MS = 3000;
-const TRANSITION_MS = 650;
+const TRANSITION_MS = 600;
 
-function toPreloadWebp(url: string, width = 1600): string {
+function toPreloadWebp(url: string, width = 1280): string {
   if (url.startsWith("/images/") || url.startsWith("/img/")) {
-    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=92`;
+    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=86`;
   }
   return url;
 }
@@ -85,18 +86,22 @@ export default function Hero() {
   const [mobileIndex, setMobileIndex] = useState(0);
   const [mobileAnimate, setMobileAnimate] = useState(true);
 
+  // Only warm active device orientation slide N+1 cleanly to keep network bandwidth free
   useEffect(() => {
-    desktopSlides.forEach((s) => {
+    if (typeof window === "undefined") return;
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    if (isDesktop && totalDesktop > 1) {
+      const nextSlide = desktopSlides[(desktopIndex + 1) % totalDesktop];
       const img = new window.Image();
       img.decoding = "async";
-      img.src = toPreloadWebp(s.url, 1600);
-    });
-    mobileSlides.forEach((s) => {
+      img.src = toPreloadWebp(nextSlide.url, 1280);
+    } else if (!isDesktop && totalMobile > 1) {
+      const nextSlide = mobileSlides[(mobileIndex + 1) % totalMobile];
       const img = new window.Image();
       img.decoding = "async";
-      img.src = toPreloadWebp(s.url, 960);
-    });
-  }, [desktopSlides, mobileSlides]);
+      img.src = toPreloadWebp(nextSlide.url, 720);
+    }
+  }, [desktopIndex, mobileIndex, desktopSlides, mobileSlides, totalDesktop, totalMobile]);
 
   // Strict 3-second right-to-left continuous horizontal carousel
   useEffect(() => {
@@ -157,10 +162,10 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[#09090b] pt-[64px] md:pt-[72px] select-none"
+      className="relative w-full overflow-hidden bg-black mt-[54px] md:mt-[62px] select-none"
     >
-      {/* MOBILE VIEW — Dedicated Portrait Carousel Below Navbar (Zero Head/Side Crop) + Book a Session Only */}
-      <div className="block md:hidden relative w-full h-[74svh] min-h-[460px] max-h-[680px] overflow-hidden bg-[#09090b]">
+      {/* MOBILE VIEW — Flush Below Navbar, Full Edge-to-Edge Portrait Fit (Zero Top/Bottom Gaps) */}
+      <div className="block md:hidden relative w-full aspect-[3/4] max-h-[calc(100svh-54px)] overflow-hidden bg-black">
         <div
           className="flex h-full w-full will-change-transform"
           style={{
@@ -171,50 +176,39 @@ export default function Hero() {
           }}
         >
           {mobileTrackSlides.map((slide, idx) => (
-            <div key={`m-${idx}-${slide.url}`} className="relative h-full w-full shrink-0 overflow-hidden bg-[#09090b]">
-              {/* Soft color ambiance backdrop so frame fills cleanly without upscaling blur or slicing subjects */}
-              <StudioImage
-                src={slide.url}
-                alt=""
-                aria-hidden="true"
-                fill
-                quality={50}
-                loading="eager"
-                sizes="100vw"
-                className="object-cover object-center blur-2xl scale-110 opacity-45 pointer-events-none"
-              />
-              {/* Crisp Uncropped Portrait Photo */}
+            <div key={`m-${idx}-${slide.url}`} className="relative h-full w-full shrink-0">
               <StudioImage
                 data-edit-id={idx === 0 ? "hero.mobileBackgroundImage" : undefined}
                 src={slide.url}
                 fallbackSrc="/img/hero-mobile.jpg"
                 alt={slide.alt}
                 fill
-                quality={92}
-                priority={idx <= 1}
-                loading="eager"
+                quality={86}
+                priority={idx === 0}
+                loading={idx <= 1 ? "eager" : "lazy"}
                 sizes="100vw"
-                className="object-contain object-center"
+                className="object-cover object-[50%_16%]"
               />
             </div>
           ))}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
 
-        <div className="absolute inset-x-0 bottom-7 z-20 flex justify-center px-5">
-          <a
-            href="#contact"
+        <div className="absolute inset-x-0 bottom-6 z-20 flex justify-center px-5">
+          <Link
+            href="/contact"
+            prefetch={true}
             data-edit-id="hero.btn2Text"
             className="inline-flex items-center justify-center rounded-full bg-[#d1b06c] px-8 py-3.5 text-xs font-extrabold uppercase tracking-[0.2em] text-black shadow-[0_14px_34px_rgba(0,0,0,0.45)] active:scale-95 transition-transform"
           >
             {bookLabel}
-          </a>
+          </Link>
         </div>
       </div>
 
-      {/* DESKTOP / TABLET VIEW — Clear of Navbar + Full Uncropped Crisp Photography (3s Right-to-Left) */}
-      <div className="hidden md:block relative w-full h-[calc(100svh-72px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#09090b]">
+      {/* DESKTOP / TABLET VIEW — Flush Edge-to-Edge Below Navbar (Zero Gaps Above or Below) */}
+      <div className="hidden md:block relative w-full h-[calc(100svh-62px)] min-h-[480px] max-h-[820px] overflow-hidden bg-black">
         <div
           className="flex h-full w-full will-change-transform"
           style={{
@@ -225,45 +219,34 @@ export default function Hero() {
           }}
         >
           {desktopTrackSlides.map((slide, idx) => (
-            <div key={`d-${idx}-${slide.url}`} className="relative h-full w-full shrink-0 overflow-hidden bg-[#09090b]">
-              {/* Subtle atmospheric fill edge-to-edge while preserving 100% of every subject head-to-toe */}
-              <StudioImage
-                src={slide.url}
-                alt=""
-                aria-hidden="true"
-                fill
-                quality={50}
-                loading="eager"
-                sizes="100vw"
-                className="object-cover object-center blur-2xl scale-110 opacity-45 pointer-events-none"
-              />
-              {/* Razor-Sharp Uncropped Main Frame */}
+            <div key={`d-${idx}-${slide.url}`} className="relative h-full w-full shrink-0">
               <StudioImage
                 data-edit-id={idx === 0 ? "hero.backgroundImage" : undefined}
                 src={slide.url}
                 fallbackSrc="/images/hero-desktop.jpg"
                 alt={slide.alt}
                 fill
-                quality={95}
-                priority={idx <= 1}
-                loading="eager"
+                quality={86}
+                priority={idx === 0}
+                loading={idx <= 1 ? "eager" : "lazy"}
                 sizes="100vw"
-                className="object-contain object-center drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                className="object-cover object-[50%_20%]"
               />
             </div>
           ))}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-8 z-20 flex justify-center px-6">
-          <a
-            href="#contact"
+          <Link
+            href="/contact"
+            prefetch={true}
             data-edit-id="hero.btn2Text"
             className="inline-flex items-center justify-center rounded-full bg-[#d1b06c] hover:bg-[#dec182] px-10 py-4 text-xs font-extrabold uppercase tracking-[0.22em] text-black shadow-[0_18px_40px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
           >
             {bookLabel}
-          </a>
+          </Link>
         </div>
       </div>
     </section>

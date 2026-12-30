@@ -341,7 +341,7 @@ export default function BookingsPage() {
               <p className="text-[11px] text-gray-500 mt-0.5">Photography session requests & status</p>
             </div>
             <Link
-              href="/#contact"
+              href="/contact"
               className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-[var(--accent)] text-black hover:opacity-90 transition-all shadow-sm"
             >
               <Plus size={14} /> New Booking

@@ -306,7 +306,7 @@ export default function CategoryGalleryView({
               <span>{copiedShare ? "Link Copied!" : "Share Gallery"}</span>
             </button>
             <Link
-              href="/#contact"
+              href="/contact"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--accent)] text-black text-xs font-extrabold uppercase tracking-wider hover:opacity-95 transition-all shadow-sm"
             >
               <Calendar size={13} /> Book This Style

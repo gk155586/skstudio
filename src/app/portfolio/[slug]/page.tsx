@@ -312,7 +312,7 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
             </p>
           </div>
           <Link
-            href="/#contact"
+            href="/contact"
             className="px-8 py-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-black font-semibold text-xs tracking-widest uppercase transition-all duration-300 shadow-lg select-none whitespace-nowrap"
           >
             Inquire For Rates

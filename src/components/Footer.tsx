@@ -76,8 +76,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#packages" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
-                  Packages & Quote Estimator
+                <Link href="/packages" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
+                  Packages &amp; Quote Estimator
                 </Link>
               </li>
             </ul>

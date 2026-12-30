@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -16,8 +16,24 @@ export default function DedicatedContactPage() {
     phone: "",
     eventType: "Maternity Shoot",
     eventDate: "",
+    budget: "",
     message: "",
   });
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("sk_prefill_booking");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFormData((prev) => ({
+          ...prev,
+          budget: parsed.budget || prev.budget,
+          message: parsed.details || prev.message,
+        }));
+        window.sessionStorage.removeItem("sk_prefill_booking");
+      }
+    } catch {}
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,10 +41,21 @@ export default function DedicatedContactPage() {
     setErrorMsg("");
 
     try {
+      const finalMessage = [
+        formData.budget.trim() ? `Comfort Budget: ${formData.budget.trim()}` : "",
+        formData.message.trim(),
+      ]
+        .filter(Boolean)
+        .join(" | ");
+
       const res = await fetch("/api/admin/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          budget: formData.budget.trim() || undefined,
+          message: finalMessage,
+        }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -38,6 +65,7 @@ export default function DedicatedContactPage() {
           phone: "",
           eventType: "Maternity Shoot",
           eventDate: "",
+          budget: "",
           message: "",
         });
       } else {
@@ -236,16 +264,36 @@ export default function DedicatedContactPage() {
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
-                          Preferred Date (Optional)
-                        </label>
-                        <input
-                          type="date"
-                          value={formData.eventDate}
-                          onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none transition-colors"
-                        />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
+                            Preferred Date (Optional)
+                          </label>
+                          <input
+                            type="date"
+                            value={formData.eventDate}
+                            onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                            className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-xs font-semibold uppercase tracking-wider text-neutral-600 font-mono">
+                              Your Budget
+                            </label>
+                            <span className="text-[10px] font-mono text-neutral-500">
+                              Optional
+                            </span>
+                          </div>
+                          <input
+                            type="text"
+                            value={formData.budget}
+                            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                            placeholder="e.g. ₹15,000 – ₹25,000"
+                            className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                          />
+                        </div>
                       </div>
 
                       <div>

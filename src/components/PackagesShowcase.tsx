@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Camera,
   Check,
@@ -57,6 +58,7 @@ export default function PackagesShowcase({
 }: {
   initialPackages?: StudioPackage[];
 }) {
+  const router = useRouter();
   const { realtimeTick } = useContent();
   const [packages, setPackages] = useState<StudioPackage[]>(initialPackages || []);
   const [openFaq, setOpenFaq] = useState<string | null>(null);
@@ -121,19 +123,22 @@ export default function PackagesShowcase({
     budgetText?: string
   ) => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("sk:prefill-booking", {
-          detail: {
-            service: pkgName,
-            price,
-            details,
-            budget: budgetText || "",
-          },
-        })
-      );
+      const payload = {
+        service: pkgName,
+        price,
+        details,
+        budget: budgetText || "",
+      };
+      try {
+        window.sessionStorage.setItem("sk_prefill_booking", JSON.stringify(payload));
+      } catch {}
+      window.dispatchEvent(new CustomEvent("sk:prefill-booking", { detail: payload }));
+
       const contactEl = document.getElementById("contact");
       if (contactEl) {
         contactEl.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push("/contact");
       }
     }
   };

@@ -237,7 +237,7 @@ export default function AboutPage() {
                 Book a consultation or session with SK Photo Studio Pune today and turn your special moments into timeless portraits.
               </p>
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[var(--accent)] text-black font-extrabold text-sm uppercase tracking-wider hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl relative z-10"
               >
                 <span>Book a Session Now</span>

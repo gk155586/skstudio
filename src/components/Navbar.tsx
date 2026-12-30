@@ -7,6 +7,8 @@ import { useTheme, useContent } from "@/components/Providers";
 import { Sun, Moon, Search, Menu, X, ChevronDown, ChevronRight, Bell, MessageSquare, LogOut, UserCheck } from "lucide-react";
 import ClientChatModal from "@/components/ClientChatModal";
 
+let cachedNavbarAuth: { user: any | null; unread: number; ts: number } | null = null;
+
 export default function Navbar() {
   const { theme } = useTheme();
   const { realtimeTick } = useContent();
@@ -33,7 +35,7 @@ export default function Navbar() {
               .map((p: any) => ({
                 title: `${p.name} (₹${Number(p.offerPrice || p.price).toLocaleString("en-IN")})`,
                 description: `${p.duration} • ${p.editedPhotos} Edited Photos • ${p.albums}`,
-                href: "/#packages",
+                href: "/packages",
                 type: "Package",
               }))
           );
@@ -45,56 +47,63 @@ export default function Navbar() {
   const megaMenuRef = useRef<HTMLLIElement>(null);
   const isDark = theme === "dark";
 
-  // Dynamic Auth & Messaging state
-  const [userSession, setUserSession] = useState<any | null>(null);
-  const [unreadCount, setUnreadCount] = useState<number>(0);
+  // Module-cached Auth & Unread State so navigating or going Back never re-fetches redundantly
+  const [userSession, setUserSession] = useState<any | null>(() => cachedNavbarAuth?.user ?? null);
+  const [unreadCount, setUnreadCount] = useState<number>(() => cachedNavbarAuth?.unread ?? 0);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
 
-  // Check auth and unread messages count
-  const checkAuthAndUnread = async () => {
+  const checkAuthAndUnread = async (force = false) => {
     try {
+      const now = Date.now();
+      if (!force && cachedNavbarAuth && now - cachedNavbarAuth.ts < 45000) {
+        setUserSession(cachedNavbarAuth.user);
+        setUnreadCount(cachedNavbarAuth.unread);
+        return;
+      }
       const meRes = await fetch("/api/auth/me");
       if (meRes.ok) {
         const meData = await meRes.json();
         if (meData.success && meData.user) {
-          setUserSession(meData.user);
-          // Fetch unread count for logged-in user
+          let nextUnread = 0;
           const msgRes = await fetch("/api/messages?markRead=false");
           if (msgRes.ok) {
             const msgData = await msgRes.json();
-            if (msgData.success) {
-              setUnreadCount(msgData.unreadCount || 0);
-            }
+            if (msgData.success) nextUnread = msgData.unreadCount || 0;
           }
+          cachedNavbarAuth = { user: meData.user, unread: nextUnread, ts: Date.now() };
+          setUserSession(meData.user);
+          setUnreadCount(nextUnread);
         } else {
+          cachedNavbarAuth = { user: null, unread: 0, ts: Date.now() };
           setUserSession(null);
           setUnreadCount(0);
         }
       } else {
+        cachedNavbarAuth = { user: null, unread: 0, ts: Date.now() };
         setUserSession(null);
         setUnreadCount(0);
       }
-    } catch (err) {
+    } catch {
       setUserSession(null);
       setUnreadCount(0);
     }
   };
 
   useEffect(() => {
-    checkAuthAndUnread();
+    checkAuthAndUnread(realtimeTick > 0);
     const interval = setInterval(() => {
-      if (userSession) {
-        checkAuthAndUnread();
+      if (cachedNavbarAuth?.user) {
+        checkAuthAndUnread(true);
       }
-    }, 30000);
-    window.addEventListener("focus", checkAuthAndUnread);
+    }, 45000);
+    const onFocus = () => checkAuthAndUnread(true);
+    window.addEventListener("focus", onFocus);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener("focus", checkAuthAndUnread);
+      window.removeEventListener("focus", onFocus);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, realtimeTick]);
+  }, [realtimeTick]);
 
   // Keep authenticated session fresh every 15 minutes
   useEffect(() => {
@@ -106,6 +115,7 @@ export default function Navbar() {
   }, [userSession]);
 
   const handleLogout = async () => {
+    cachedNavbarAuth = { user: null, unread: 0, ts: Date.now() };
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } catch (err) {
@@ -209,7 +219,7 @@ export default function Navbar() {
     { name: "Home", href: "/" },
     { name: "About Us", href: "/about" },
     { name: "Portfolio", href: "/portfolio" },
-    { name: "Packages", href: "#packages" },
+    { name: "Packages", href: "/packages" },
     { name: "Process", href: "/process" },
     { name: "Testimonials", href: "/testimonials" },
     { name: "Contact", href: "/contact" },
@@ -274,9 +284,9 @@ export default function Navbar() {
 
   const searchableItems = [
     { title: "Home", description: "Welcome, highlights, and studio overview", href: "/", type: "Page" },
-    { title: "Photoshoot Packages & Pricing", description: "Transparent pricing & custom shoot tiers", href: "/#packages", type: "Packages" },
-    { title: "Build Your Custom Photoshoot Plan & Budget", description: "Custom quote estimator with indoor/outdoor & optional budget", href: "/#quote-estimator", type: "Planner" },
-    { title: "Google Maps Reviews & Stories", description: "Verified client testimonials & Google Maps studio rating", href: "/#testimonials", type: "Reviews" },
+    { title: "Photoshoot Packages & Pricing", description: "Transparent pricing & custom shoot tiers", href: "/packages", type: "Packages" },
+    { title: "Build Your Custom Photoshoot Plan & Budget", description: "Custom quote estimator with indoor/outdoor & optional budget", href: "/packages#quote-estimator", type: "Planner" },
+    { title: "Google Maps Reviews & Stories", description: "Verified client testimonials & Google Maps studio rating", href: "/testimonials", type: "Reviews" },
     { title: "About SK Studio Pune", description: "Our story, 5+ years excellence, and creative team", href: "/about", type: "Page" },
     { title: "Portfolio Vault", description: "Browse all wedding, maternity, baby, and theme shoots", href: "/portfolio", type: "Page" },
     { title: "Family Portraits Gallery", description: "Studio and outdoor generational family portraits", href: "/portfolio/family", type: "Portfolio" },
@@ -284,7 +294,7 @@ export default function Navbar() {
     { title: "Client Testimonials", description: "5.0★ rated reviews from 1,200+ Pune families", href: "/testimonials", type: "Page" },
     { title: "Contact, Map & Book Session", description: "Schedule a photoshoot in Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Pune or WhatsApp us", href: "/contact", type: "Page" },
     { title: "Custom Photo Frames", description: "Handcrafted wooden, acrylic, metal, and canvas frames", href: "/photo-frames", type: "Catalog" },
-    { title: "Frequently Asked Questions (FAQ)", description: "Safety, maternity gowns, delivery speed & locations", href: "/#faq", type: "FAQ" },
+    { title: "Frequently Asked Questions (FAQ)", description: "Safety, maternity gowns, delivery speed & locations", href: "/packages#faq", type: "FAQ" },
     { title: "My Bookings", description: "Track your bookings, status, and studio messages", href: "/bookings", type: "Account" },
     ...dynamicPackageSearch,
     { title: "Wedding Segment", description: "Cinematic wedding photography & 4K films", href: "/services/wedding-segment", type: "Service" },
@@ -342,7 +352,7 @@ export default function Navbar() {
   return (
     <>
       <nav 
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out glass border-b border-[var(--glass-border)] py-1.5 md:py-2 px-4 md:px-10 flex items-center justify-between ${
+        className={`fixed top-0 left-0 w-full h-[54px] md:h-[62px] z-50 transition-all duration-300 ease-in-out glass border-b border-[var(--glass-border)] px-4 md:px-10 flex items-center justify-between ${
           isVisible || mobileMenuOpen || searchOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         }`}
       >
@@ -365,33 +375,23 @@ export default function Navbar() {
           />
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
+        <ul className="hidden lg:flex items-center gap-1.5 xl:gap-2">
           {navLinks.map((link) => {
             const targetHref = getNavHref(link.href);
-            const isAnchor = link.href.startsWith("#");
+            const isActive =
+              link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
             return (
               <li key={link.name}>
                 <Link
                   href={targetHref}
                   prefetch={true}
-                  onClick={(e) => {
-                    if (isAnchor && pathname === "/") {
-                      e.preventDefault();
-                      const id = link.href.slice(1);
-                      if (id === "home") {
-                        window.scrollTo({ top: 0, behavior: "instant" });
-                      } else {
-                        const el = document.getElementById(id);
-                        if (el) {
-                          el.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }
-                      }
-                    }
-                  }}
-                  className="text-sm font-medium tracking-[0.08em] whitespace-nowrap text-[var(--foreground)] hover:text-[var(--accent)] transition-colors relative py-2 group"
+                  className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[13px] font-semibold tracking-wide whitespace-nowrap transition-all duration-200 ${
+                    isActive
+                      ? "bg-[#12110f] text-[#d1b06c] shadow-sm"
+                      : "text-[var(--foreground)] hover:bg-[var(--accent)]/12 hover:text-[var(--accent)]"
+                  }`}
                 >
                   {link.name}
-                  <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[var(--accent)] transition-all duration-300 group-hover:w-full" />
                 </Link>
               </li>
             );
@@ -410,10 +410,14 @@ export default function Navbar() {
           >
             <button
               type="button"
-              className="flex items-center gap-1 text-sm font-medium tracking-[0.1em] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors py-2 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none rounded clickable"
+              className={`flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[13px] font-semibold tracking-wide transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none clickable ${
+                pathname?.startsWith("/services")
+                  ? "bg-[#12110f] text-[#d1b06c] shadow-sm"
+                  : "text-[var(--foreground)] hover:bg-[var(--accent)]/12 hover:text-[var(--accent)]"
+              }`}
             >
               Services
-              <ChevronDown size={16} className={`transition-transform duration-300 ${megaOpen ? "rotate-180" : ""}`} />
+              <ChevronDown size={15} className={`transition-transform duration-300 ${megaOpen ? "rotate-180" : ""}`} />
             </button>
             <div 
               className={`absolute left-0 top-full pt-4 w-[380px] flex flex-col transition-all transform z-50 ${
@@ -654,28 +658,19 @@ export default function Navbar() {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6">
           {navLinks.map((link) => {
             const targetHref = getNavHref(link.href);
-            const isAnchor = link.href.startsWith("#");
+            const isActive =
+              link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
             return (
               <Link
                 key={link.name}
                 href={targetHref}
                 prefetch={true}
-                onClick={(e) => {
-                  setMobileMenuOpen(false);
-                  if (isAnchor && pathname === "/") {
-                    e.preventDefault();
-                    const id = link.href.slice(1);
-                    if (id === "home") {
-                      window.scrollTo({ top: 0, behavior: "instant" });
-                    } else {
-                      const el = document.getElementById(id);
-                      if (el) {
-                        el.scrollIntoView({ behavior: "instant", block: "start" });
-                      }
-                    }
-                  }
-                }}
-                className="py-2.5 px-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-[10px] font-extrabold uppercase tracking-wider text-[var(--foreground)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 transition-all text-center truncate"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`py-2.5 px-2 rounded-xl border text-[10px] font-extrabold uppercase tracking-wider active:scale-95 transition-all text-center truncate ${
+                  isActive
+                    ? "bg-[#12110f] text-[#d1b06c] border-[#d1b06c]/50"
+                    : "border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                }`}
               >
                 {link.name}
               </Link>

@@ -11,9 +11,12 @@ export default function skImageLoader({
 }): string {
   if (!src) return "/images/hero-desktop.jpg";
 
-  const q = quality || 90;
-  // Ensure cards and responsive containers receive high enough pixel density to stay crisp on Retina/1x displays
-  const safeWidth = width <= 120 ? Math.max(width, 200) : Math.max(width, 640);
+  const q = quality || 86;
+  // Balanced sharpness + speed: cards stay >= 520px sharp, banners cap at 1440px for rapid mobile/desktop load
+  const safeWidth =
+    width <= 120
+      ? Math.max(width, 180)
+      : Math.min(Math.max(width, 520), 1440);
 
   if (
     src.startsWith("data:") ||

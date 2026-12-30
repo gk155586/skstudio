@@ -6,6 +6,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import Work from "@/components/Work";
 import { Sparkles, ArrowRight, ChevronRight, Layers } from "lucide-react";
 
 export default function DedicatedPortfolioPage() {
@@ -133,7 +134,7 @@ export default function DedicatedPortfolioPage() {
                       fill
                       priority={i < 3}
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out"
+                      className="object-cover object-[50%_18%] group-hover:scale-110 transition-transform duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <span className="absolute top-4 right-4 text-[10px] font-mono uppercase tracking-widest bg-[var(--accent)] text-black font-extrabold px-3 py-1 rounded-full shadow-md">
@@ -197,6 +198,9 @@ export default function DedicatedPortfolioPage() {
             </Link>
           </div>
         </section>
+
+        {/* Full Selected Works Showcase moved cleanly onto Portfolio page */}
+        <Work />
       </main>
 
       <Footer />

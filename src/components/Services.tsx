@@ -109,7 +109,7 @@ export default function Services() {
   ];
 
   return (
-    <section id="services" className="pt-8 pb-12 md:pt-12 md:pb-16 px-4 md:px-12 bg-[#FAF9F6] relative overflow-hidden">
+    <section id="services" className="pt-5 pb-10 md:pt-8 md:pb-12 px-4 md:px-12 bg-[#FAF9F6] relative overflow-hidden">
       <div className="max-w-6xl mx-auto flex flex-col gap-4">
         {/* CLASSICAL EDITORIAL HEADER */}
         <div className="w-full flex flex-col items-center justify-center text-center">
