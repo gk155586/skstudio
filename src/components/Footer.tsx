@@ -27,7 +27,7 @@ export default function Footer() {
               />
             </Link>
             
-            <p className="text-xs text-gray-500 font-sans leading-relaxed">
+            <p className="text-xs text-neutral-600 font-sans leading-relaxed">
               Bespoke concept photography and high-end video production based in Pune, India. Delivering premium wooden bound photo books and layflat albums.
             </p>
 
@@ -38,7 +38,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-gray-400 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
+                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-neutral-600 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
               >
                 <FaFacebookF size={16} />
               </a>
@@ -47,7 +47,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Youtube"
-                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-gray-400 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
+                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-neutral-600 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
               >
                 <FaYoutube size={16} />
               </a>
@@ -56,7 +56,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-gray-400 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
+                className="p-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-neutral-600 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
               >
                 <FaInstagram size={16} />
               </a>
@@ -72,28 +72,28 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-2">
               <li>
-                <Link href="/services/wedding" className="text-xs text-gray-500 hover:text-[var(--accent)] transition-colors">
+                <Link href="/services/wedding" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
                   Wedding & Pre-Wedding
                 </Link>
               </li>
               <li>
-                <Link href="/services/maternity-indoor" className="text-xs text-gray-500 hover:text-[var(--accent)] transition-colors">
+                <Link href="/services/maternity-indoor" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
                   Maternity Portraits
                 </Link>
               </li>
               <li>
-                <Link href="/services/baby" className="text-xs text-gray-500 hover:text-[var(--accent)] transition-colors">
+                <Link href="/services/baby" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
                   Baby & Kids Shoots
                 </Link>
               </li>
               <li>
-                <Link href="/services/theme" className="text-xs text-gray-500 hover:text-[var(--accent)] transition-colors">
-                  Theme Shoots
+                <Link href="/photo-frames" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
+                  Custom Photo Frames
                 </Link>
               </li>
               <li>
-                <Link href="/services/eyara" className="text-xs text-gray-500 hover:text-[var(--accent)] transition-colors">
-                  Eyara Album
+                <Link href="/#packages" className="text-xs text-neutral-600 hover:text-[var(--accent)] transition-colors">
+                  Packages & Quote Estimator
                 </Link>
               </li>
             </ul>
@@ -104,7 +104,7 @@ export default function Footer() {
             <h4 className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--foreground)] font-mono">
               Contact Us
             </h4>
-            <ul className="flex flex-col gap-2 text-xs text-gray-500 dark:text-gray-450 leading-relaxed font-sans font-light">
+            <ul className="flex flex-col gap-2 text-xs text-neutral-600 leading-relaxed font-sans font-normal">
               <li data-edit-id="contact.phone">WhatsApp: {content?.contact?.phone || "+91 93071 12119"}</li>
               <li>
                 Mail:{" "}

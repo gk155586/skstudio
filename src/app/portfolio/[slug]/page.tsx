@@ -2,11 +2,11 @@ import React from "react";
 import fs from "fs";
 import path from "path";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Calendar, MapPin, Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PortfolioGalleryClient from "@/components/PortfolioGalleryClient";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -296,27 +296,10 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
 
         <div className="flex flex-col gap-4">
           <h2 className="text-xl font-bold font-display uppercase text-[var(--foreground)] tracking-wider border-l-2 border-[var(--accent)] pl-3 mb-2">
-            Captured Gallery ({images.length} Shots)
+            Captured Gallery ({images.length} Shots) — Tap Any Photo to Zoom
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {images.map((url, idx) => (
-              <div
-                key={url}
-                className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[var(--card-border)] shadow-md group bg-[var(--card-bg)]"
-              >
-                <Image
-                  src={url}
-                  alt={`${title} Session Shot ${idx + 1}`}
-                  fill
-                  loading={idx < 3 ? "eager" : "lazy"}
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-              </div>
-            ))}
-          </div>
+          <PortfolioGalleryClient images={images} title={title} />
         </div>
 
         <div className="mt-12 p-8 md:p-12 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col md:flex-row items-center justify-between gap-8 shadow-md">

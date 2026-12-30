@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+scratch
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+tsconfig.tsbuildinfo
+.vscode

@@ -1,32 +1,15 @@
-import type { Metadata } from "next";
-import { Playfair_Display, Poppins, Teko } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import { SITE_URL, STUDIO_INFO } from "@/app/lib/config";
+import { atomicDb } from "@/app/lib/db";
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  preload: true,
-});
-
-const poppins = Poppins({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-  display: "swap",
-  preload: true,
-});
-
-const teko = Teko({
-  variable: "--font-accent",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  display: "swap",
-  preload: true,
-});
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b0b0c",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -56,6 +39,12 @@ export const metadata: Metadata = {
   authors: [{ name: STUDIO_INFO.name, url: SITE_URL }],
   creator: STUDIO_INFO.name,
   publisher: STUDIO_INFO.name,
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: STUDIO_INFO.shortName,
+    statusBarStyle: "black-translucent",
+  },
   icons: {
     icon: [
       { url: "/icon.png", sizes: "512x512", type: "image/png" },
@@ -171,11 +160,22 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let initialContent: Record<string, unknown> | null = null;
+  try {
+    initialContent = atomicDb.readJson("content.json", null);
+  } catch {
+    initialContent = null;
+  }
+
   return (
     <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Teko:wght@400;600&display=swap"
+        />
         <link rel="icon" href="/icon.png" sizes="512x512" type="image/png" />
         <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
         <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png" />
@@ -187,10 +187,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
         />
       </head>
-      <body
-        className={`${playfairDisplay.variable} ${poppins.variable} ${teko.variable} antialiased`}
-      >
-        <Providers>{children}</Providers>
+      <body className="antialiased">
+        <Providers initialContent={initialContent}>{children}</Providers>
       </body>
     </html>
   );

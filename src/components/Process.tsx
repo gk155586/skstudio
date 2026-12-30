@@ -81,7 +81,7 @@ export default function Process() {
             style="mask"
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--foreground)] font-display"
           />
-          <p className="text-gray-500 dark:text-gray-400 max-w-lg mt-2 text-xs sm:text-sm font-sans font-light leading-relaxed">
+          <p className="text-neutral-600 max-w-lg mt-2 text-xs sm:text-sm font-sans font-light leading-relaxed">
             {processData?.description || "Bespoke, professional, and detailed steps from planning to delivering layflat albums."}
           </p>
         </div>
@@ -127,7 +127,7 @@ export default function Process() {
                     </h3>
 
                     {/* Step Description */}
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-sans leading-relaxed mt-2 flex-1">
+                    <p className="text-xs text-neutral-600 font-sans leading-relaxed mt-2 flex-1">
                       {step.description}
                     </p>
 

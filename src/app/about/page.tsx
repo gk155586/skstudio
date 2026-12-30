@@ -77,7 +77,7 @@ export default function AboutPage() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display leading-tight tracking-tight mb-6 max-w-4xl mx-auto">
               Crafting Timeless Stories in Every <span className="text-[var(--accent)]">Frame.</span>
             </h1>
-            <p className="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed mb-10">
+            <p className="text-base sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-10">
               We are Pune’s premier photography studio specializing in cinematic weddings, tender newborn milestones, luxury maternity portraits, and bespoke concept shoots.
             </p>
           </Reveal>
@@ -110,7 +110,7 @@ export default function AboutPage() {
                   <div className="p-6 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-lg text-center flex flex-col items-center group hover:border-[var(--accent)]/50 transition-all duration-300">
                     <Icon className="w-8 h-8 text-[var(--accent)] mb-3 group-hover:scale-110 transition-transform duration-300" />
                     <span className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--foreground)]">{st.number}</span>
-                    <span className="text-xs font-medium text-gray-400 mt-1">{st.label}</span>
+                    <span className="text-xs font-medium text-neutral-600 mt-1">{st.label}</span>
                   </div>
                 </Reveal>
               );
@@ -140,11 +140,11 @@ export default function AboutPage() {
                 <h2 className="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
                   Passionate About Capturing Real Emotion & Lifelong Memories
                 </h2>
-                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
+                <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
                   Founded with a vision to revolutionize photo studio experiences in Pune, SK Photo Studio combines artistic lighting techniques, high-end cinema gear, and heartfelt storytelling.
                 </p>
-                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
-                  Whether it is the grand celebration of a traditional wedding, the gentle glow of maternity, or the heartwarming smile of a baby's first birthday, we treat every session with individual care and creativity.
+                <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+                  Whether it is the grand celebration of a traditional wedding, the gentle glow of maternity, or the heartwarming smile of a baby&apos;s first birthday, we treat every session with individual care and creativity.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -154,7 +154,7 @@ export default function AboutPage() {
                     "Private Changing & Makeup Suites",
                     "High-Resolution Print & Frame Delivery",
                   ].map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300">
+                    <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-neutral-700">
                       <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0" />
                       <span>{item}</span>
                     </div>
@@ -182,7 +182,7 @@ export default function AboutPage() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <h3 className="text-lg font-bold font-display mb-2 text-[var(--foreground)]">{feat.title}</h3>
-                    <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">{feat.description}</p>
+                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">{feat.description}</p>
                   </div>
                 </Reveal>
               );
@@ -215,7 +215,7 @@ export default function AboutPage() {
                     <div>
                       <span className="text-[10px] font-mono text-[var(--accent)] uppercase tracking-wider font-semibold">{t.role}</span>
                       <h4 className="text-xl font-bold font-display text-[var(--foreground)] mt-1 mb-3">{t.name}</h4>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">{t.bio}</p>
+                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">{t.bio}</p>
                     </div>
                   </div>
                 </div>

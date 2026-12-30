@@ -55,7 +55,7 @@ export default function DedicatedProcessPage() {
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display leading-tight tracking-tight mb-4">
               Our 5-Step <span className="text-[var(--accent)]">Process</span>
             </h1>
-            <p className="text-sm sm:text-base text-gray-400 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-neutral-600 max-w-xl mx-auto leading-relaxed">
               From your initial consultation to final luxury frame delivery, discover how we ensure a comfortable, memorable, and stress-free photoshoot experience.
             </p>
           </Reveal>
@@ -78,7 +78,7 @@ export default function DedicatedProcessPage() {
                     <h3 className="text-base font-extrabold font-display mb-2 text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors">
                       {st.title}
                     </h3>
-                    <p className="text-xs text-gray-400 leading-relaxed font-sans flex-1">
+                    <p className="text-xs text-neutral-600 leading-relaxed font-sans flex-1">
                       {st.desc}
                     </p>
                   </div>

@@ -98,7 +98,7 @@ export default function DedicatedPortfolioPage() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display leading-tight tracking-tight mb-6">
               Our Masterpiece <span className="text-[var(--accent)]">Categories</span>
             </h1>
-            <p className="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed">
               Explore our complete creative portfolio across weddings, maternity sessions, newborn themes, bespoke albums, and luxury handcrafted photo frames.
             </p>
           </Reveal>
@@ -149,7 +149,7 @@ export default function DedicatedPortfolioPage() {
                   {/* Body Content */}
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs font-medium text-gray-400 font-sans mb-4 leading-relaxed">
+                      <p className="text-xs font-medium text-neutral-600 font-sans mb-4 leading-relaxed">
                         {cat.description}
                       </p>
 
@@ -187,7 +187,7 @@ export default function DedicatedPortfolioPage() {
           <div className="mt-20 p-10 rounded-3xl bg-gradient-to-r from-[var(--card-bg)] via-[var(--background)] to-[var(--card-bg)] border border-[var(--card-border)] flex flex-col md:flex-row items-center justify-between gap-6 text-left">
             <div>
               <h3 className="text-2xl font-extrabold font-display">Looking for Something Bespoke?</h3>
-              <p className="text-sm text-gray-400 mt-1">Book your consultation with SK Photo Studio Pune for custom set design and theme shoot packages.</p>
+              <p className="text-sm text-neutral-600 mt-1">Book your consultation with SK Photo Studio Pune for custom set design and theme shoot packages.</p>
             </div>
             <Link
               href="/contact"

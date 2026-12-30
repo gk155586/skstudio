@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useRef } from "r
 import { usePathname } from "next/navigation";
 import PageLoader from "@/components/PageLoader";
 import FloatingChatWidget from "@/components/FloatingChatWidget";
+import StudioMotion from "@/components/StudioMotion";
 import { 
   ArrowUp, ArrowDown, Trash2, Copy, Plus, X, FolderOpen,
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
@@ -45,11 +46,11 @@ const GOOGLE_FONTS = [
   "Bodoni Moda", "Quicksand", "Syne", "Cabinet Grotesk"
 ];
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+export default function Providers({ children, initialContent = null }: { children: React.ReactNode; initialContent?: any }) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<Theme>("light");
-  const [content, setContent] = useState<any>(null);
-  const [contentLoading, setContentLoading] = useState(true);
+  const [content, setContent] = useState<any>(initialContent);
+  const [contentLoading, setContentLoading] = useState(!initialContent);
   const [realtimeTick, setRealtimeTick] = useState(0);
   const [loaderActive, setLoaderActive] = useState(false);
 
@@ -89,7 +90,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const fetchedContentRef = useRef(false);
+  const fetchedContentRef = useRef(Boolean(initialContent));
 
   useEffect(() => {
     const isAuthOrAdmin = pathname?.startsWith("/admin") || pathname === "/login";
@@ -98,7 +99,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       (window.location.search.includes("visual_editor=true") || window.name === "visual-editor-preview");
 
     if (!isAuthOrAdmin) {
-      if (!fetchedContentRef.current) {
+      if (!fetchedContentRef.current || isFrame) {
         fetchedContentRef.current = true;
         fetchContent();
       }
@@ -561,6 +562,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, playLoader }}>
       <ContentContext.Provider value={{ content, loading: contentLoading, realtimeTick }}>
+        {/* Global Top Progress Bar & Subtle Studio Reticle */}
+        <StudioMotion />
+
         {/* Full-screen website loading overlay */}
         <PageLoader active={false} />
 

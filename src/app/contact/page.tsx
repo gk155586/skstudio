@@ -62,7 +62,7 @@ export default function DedicatedContactPage() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display leading-tight tracking-tight mb-6">
               Contact Our <span className="text-[var(--accent)]">Creative Team</span>
             </h1>
-            <p className="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed">
               Have questions about pricing, gown closet access, themes, or availability? Send us a message or chat directly on WhatsApp.
             </p>
           </Reveal>
@@ -82,7 +82,7 @@ export default function DedicatedContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-[var(--foreground)]">Studio Location</h4>
-                      <p className="text-xs text-gray-400 leading-relaxed mt-0.5">
+                      <p className="text-xs text-neutral-600 leading-relaxed mt-0.5">
                         Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039
                       </p>
                       <a
@@ -102,7 +102,7 @@ export default function DedicatedContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-[var(--foreground)]">Phone / WhatsApp</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">+91 93071 12119</p>
+                      <p className="text-xs text-neutral-600 mt-0.5">+91 93071 12119</p>
                       <a
                         href="https://wa.me/919307112119"
                         target="_blank"
@@ -135,17 +135,17 @@ export default function DedicatedContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-[var(--foreground)]">Official Email</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">skstudiopune@gmail.com</p>
+                      <p className="text-xs text-neutral-600 mt-0.5">skstudiopune@gmail.com</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-4 pt-4 border-t border-[var(--card-border)]">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0 mt-1">
+                    <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-600 flex items-center justify-center shrink-0 mt-1">
                       <Clock size={20} />
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-[var(--foreground)]">Working Hours</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">Monday – Sunday (Open All Day)</p>
+                      <p className="text-xs text-neutral-600 mt-0.5">Monday – Sunday (Open All Day)</p>
                     </div>
                   </div>
                 </div>
@@ -157,13 +157,13 @@ export default function DedicatedContactPage() {
               <Reveal style="diagonal">
                 <div className="p-8 sm:p-10 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-2xl">
                   <h3 className="text-2xl font-extrabold font-display mb-2">Book Your Shoot Session</h3>
-                  <p className="text-xs text-gray-400 mb-8">Fill out the form below and our studio team will get back to you within 2 hours.</p>
+                  <p className="text-xs text-neutral-600 mb-8">Fill out the form below and our studio team will get back to you within 2 hours.</p>
 
                   {submitted ? (
                     <div className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center flex flex-col items-center">
-                      <CheckCircle2 size={48} className="text-emerald-400 mb-3" />
-                      <h4 className="text-xl font-bold text-emerald-400">Enquiry Received!</h4>
-                      <p className="text-xs text-gray-300 mt-2 max-w-sm">
+                      <CheckCircle2 size={48} className="text-emerald-600 mb-3" />
+                      <h4 className="text-xl font-bold text-emerald-700">Enquiry Received!</h4>
+                      <p className="text-xs text-neutral-700 mt-2 max-w-sm">
                         Thank you! SK Studio Pune has received your request. We will contact you on WhatsApp / Phone shortly.
                       </p>
                       <button
@@ -181,7 +181,7 @@ export default function DedicatedContactPage() {
                         </div>
                       )}
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
                           Your Full Name *
                         </label>
                         <input
@@ -196,7 +196,7 @@ export default function DedicatedContactPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
                             WhatsApp / Mobile No. *
                           </label>
                           <input
@@ -210,7 +210,7 @@ export default function DedicatedContactPage() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
                             Select Shoot Type *
                           </label>
                           <select
@@ -229,7 +229,7 @@ export default function DedicatedContactPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
                           Preferred Date (Optional)
                         </label>
                         <input
@@ -241,7 +241,7 @@ export default function DedicatedContactPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 font-mono">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-2 font-mono">
                           Message / Special Requests
                         </label>
                         <textarea

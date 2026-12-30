@@ -185,6 +185,7 @@ export default function Navbar() {
     { name: "Home", href: "/" },
     { name: "About Us", href: "/about" },
     { name: "Portfolio", href: "/portfolio" },
+    { name: "Packages", href: "#packages" },
     { name: "Process", href: "/process" },
     { name: "Testimonials", href: "/testimonials" },
     { name: "Contact", href: "/contact" },
@@ -249,6 +250,7 @@ export default function Navbar() {
 
   const searchableItems = [
     { title: "Home", description: "Welcome, highlights, and studio overview", href: "/", type: "Page" },
+    { title: "Photoshoot Packages & Quote Calculator", description: "Transparent pricing & custom shoot builder", href: "/#packages", type: "Packages" },
     { title: "About SK Studio Pune", description: "Our story, 5+ years excellence, and creative team", href: "/about", type: "Page" },
     { title: "Portfolio Vault", description: "Browse all wedding, maternity, baby, and theme shoots", href: "/portfolio", type: "Page" },
     { title: "Our 5-Step Process", description: "Consultation, wardrobe styling, shoot day, and delivery", href: "/process", type: "Page" },
@@ -334,7 +336,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <ul className="hidden md:flex items-center gap-8">
+        <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
           {navLinks.map((link) => {
             const targetHref = getNavHref(link.href);
             const isAnchor = link.href.startsWith("#");
@@ -352,12 +354,12 @@ export default function Navbar() {
                       } else {
                         const el = document.getElementById(id);
                         if (el) {
-                          el.scrollIntoView({ behavior: "instant", block: "start" });
+                          el.scrollIntoView({ behavior: "smooth", block: "start" });
                         }
                       }
                     }
                   }}
-                  className="text-sm font-medium tracking-[0.1em] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors relative py-2 group"
+                  className="text-sm font-medium tracking-[0.08em] whitespace-nowrap text-[var(--foreground)] hover:text-[var(--accent)] transition-colors relative py-2 group"
                 >
                   {link.name}
                   <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[var(--accent)] transition-all duration-300 group-hover:w-full" />
@@ -574,7 +576,7 @@ export default function Navbar() {
           <button
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open Menu"
-            className="w-10 h-10 rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-center gap-1 text-[var(--foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all md:hidden shadow-sm"
+            className="w-10 h-10 rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-center gap-1 text-[var(--foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all lg:hidden shadow-sm"
           >
             <span className="w-1 h-1 rounded-full bg-current transition-colors" />
             <span className="w-1 h-1 rounded-full bg-current transition-colors" />
@@ -587,7 +589,7 @@ export default function Navbar() {
 
       {/* Drawer Backdrop Overlay */}
       <div
-        className={`fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setMobileMenuOpen(false)}
@@ -595,7 +597,7 @@ export default function Navbar() {
 
       {/* Sliding Drawer Menu */}
       <div
-        className={`fixed top-0 right-0 h-full w-[300px] sm:w-[340px] bg-[var(--card-bg)] text-[var(--foreground)] border-l border-[var(--card-border)] z-[65] shadow-2xl transition-transform duration-300 md:hidden overflow-y-auto px-5 py-6 flex flex-col backdrop-blur-2xl ${
+        className={`fixed top-0 right-0 h-full w-[300px] sm:w-[340px] bg-[var(--card-bg)] text-[var(--foreground)] border-l border-[var(--card-border)] z-[65] shadow-2xl transition-transform duration-300 lg:hidden overflow-y-auto px-5 py-6 pb-safe flex flex-col backdrop-blur-2xl ${
           mobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >

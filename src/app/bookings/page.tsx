@@ -418,7 +418,7 @@ export default function BookingsPage() {
       </div>
 
       {/* ─── Bottom Tab Bar ─── */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[var(--card-bg)]/95 backdrop-blur-xl border-t border-[var(--card-border)] px-4 py-2 shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[var(--card-bg)]/95 backdrop-blur-xl border-t border-[var(--card-border)] px-4 py-2 pb-safe shadow-2xl">
         <div className="max-w-5xl mx-auto flex items-center justify-around">
           {[
             { key: "bookings" as TabKey, label: "Bookings", icon: <Calendar size={18} /> },

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { sseHub } from "@/app/lib/sse";
 import { atomicDb } from "@/app/lib/db";
 import { backgroundQueue } from "@/app/lib/queue";
@@ -621,6 +622,11 @@ export async function POST(request: Request) {
     }
 
     if (success) {
+      if (normAction === "save_content" || normAction === "save_settings") {
+        try {
+          revalidatePath("/", "layout");
+        } catch {}
+      }
       sseHub.broadcast("data_changed", { action, data: updatedPayload });
       return NextResponse.json({ success: true, message, data: updatedPayload });
     } else {
