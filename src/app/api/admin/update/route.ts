@@ -339,27 +339,108 @@ export async function POST(request: Request) {
         const reviews = readJsonFile("reviews.json", []);
         const idx = reviews.findIndex((r: any) => r.id === data.id);
         if (idx !== -1) {
-          reviews[idx].status = data.status;
-          reviews[idx].moderatedAt = new Date().toISOString();
+          reviews[idx] = {
+            ...reviews[idx],
+            ...(data.status !== undefined ? { status: data.status } : {}),
+            ...(data.rating !== undefined ? { rating: Number(data.rating) || 5 } : {}),
+            ...(data.comment !== undefined ? { comment: String(data.comment) } : {}),
+            ...(data.shootType !== undefined ? { shootType: String(data.shootType) } : {}),
+            moderatedAt: new Date().toISOString(),
+          };
           success = await writeJsonFile("reviews.json", reviews);
           updatedPayload = reviews[idx];
-          message = `Review status updated to ${data.status}`;
-          logAuditTrail(session.email, "MODERATE_REVIEW", { reviewId: data.id, status: data.status });
+          message = `Review status updated to ${reviews[idx].status}`;
+          logAuditTrail(session.email, "MODERATE_REVIEW", { reviewId: data.id, status: reviews[idx].status });
         } else {
           const newReview = {
             id: "rv-" + Date.now(),
-            name: data.name || "Anonymous",
-            rating: data.rating || 5,
+            name: data.name || "Client",
+            rating: Number(data.rating) || 5,
             comment: data.comment || "",
-            service: data.service || "General",
-            status: data.status || "approved",
+            shootType: data.shootType || data.service || "Studio Photoshoot",
+            source: data.source || "google_maps",
+            googleVerified: data.source === "google_maps" || Boolean(data.googleVerified),
+            status: data.status || "pending",
             createdAt: new Date().toISOString(),
           };
-          reviews.push(newReview);
+          reviews.unshift(newReview);
           success = await writeJsonFile("reviews.json", reviews);
           updatedPayload = newReview;
           message = "Review registered";
           logAuditTrail(session.email, "CREATE_REVIEW", { reviewId: newReview.id });
+        }
+        break;
+      }
+
+      case "delete_review": {
+        const reviews = readJsonFile("reviews.json", []);
+        const targetId = String(data?.id || "");
+        const filtered = reviews.filter((r: any) => r.id !== targetId);
+        if (filtered.length < reviews.length) {
+          success = await writeJsonFile("reviews.json", filtered);
+          updatedPayload = { id: targetId };
+          message = "Review deleted successfully";
+          logAuditTrail(session.email, "DELETE_REVIEW", { reviewId: targetId });
+        } else {
+          message = "Review not found";
+        }
+        break;
+      }
+
+      case "save_package": {
+        const packages = readJsonFile("packages.json", []);
+        const pkgId = String(data?.id || "").trim() || `pkg-${Date.now()}`;
+        const normalizedPkg = {
+          id: pkgId,
+          name: String(data?.name || "Custom Photoshoot Package").trim(),
+          price: Number(data?.price) || 0,
+          offerPrice:
+            data?.offerPrice !== undefined && data?.offerPrice !== "" && Number(data?.offerPrice) > 0
+              ? Number(data.offerPrice)
+              : undefined,
+          duration: String(data?.duration || "2 Hours").trim(),
+          editedPhotos: Number(data?.editedPhotos) || 25,
+          rawPhotos: Number(data?.rawPhotos) || 100,
+          albums: String(data?.albums || "Digital Gallery").trim(),
+          drone: Boolean(data?.drone),
+          reels: Number(data?.reels) || 0,
+          cinematography: Boolean(data?.cinematography),
+          deliveryTime: String(data?.deliveryTime || "15 Days").trim(),
+          printOptions: String(data?.printOptions || "").trim(),
+          faqs: Array.isArray(data?.faqs) ? data.faqs : [],
+          isActive: data?.isActive !== false,
+          updatedAt: new Date().toISOString(),
+        };
+
+        const idx = packages.findIndex((p: any) => p.id === pkgId);
+        if (idx !== -1) {
+          packages[idx] = { ...packages[idx], ...normalizedPkg };
+          updatedPayload = packages[idx];
+          message = `Package "${normalizedPkg.name}" updated`;
+        } else {
+          packages.push(normalizedPkg);
+          updatedPayload = normalizedPkg;
+          message = `Package "${normalizedPkg.name}" created`;
+        }
+        success = await writeJsonFile("packages.json", packages);
+        logAuditTrail(session.email, idx !== -1 ? "UPDATE_PACKAGE" : "CREATE_PACKAGE", {
+          packageId: pkgId,
+          name: normalizedPkg.name,
+        });
+        break;
+      }
+
+      case "delete_package": {
+        const packages = readJsonFile("packages.json", []);
+        const targetId = String(data?.id || "");
+        const filtered = packages.filter((p: any) => p.id !== targetId);
+        if (filtered.length < packages.length) {
+          success = await writeJsonFile("packages.json", filtered);
+          updatedPayload = { id: targetId };
+          message = "Package deleted successfully";
+          logAuditTrail(session.email, "DELETE_PACKAGE", { packageId: targetId });
+        } else {
+          message = "Package not found";
         }
         break;
       }
@@ -622,7 +703,14 @@ export async function POST(request: Request) {
     }
 
     if (success) {
-      if (normAction === "save_content" || normAction === "save_settings") {
+      if (
+        normAction === "save_content" ||
+        normAction === "save_settings" ||
+        normAction === "save_package" ||
+        normAction === "delete_package" ||
+        normAction === "update_review" ||
+        normAction === "delete_review"
+      ) {
         try {
           revalidatePath("/", "layout");
         } catch {}

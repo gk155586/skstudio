@@ -4,6 +4,26 @@ import React, { useState, useEffect, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import StudioImage from "@/components/StudioImage";
 
+function toFastLightboxSrc(url?: string, width = 1280): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith("/images/") || url.startsWith("/img/")) {
+    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=82`;
+  }
+  if (url.startsWith("/api/admin/gallery/file")) {
+    return url.includes("w=") ? url : `${url}${url.includes("?") ? "&" : "?"}w=${width}`;
+  }
+  return url;
+}
+
+function prewarmImage(url?: string, width = 1280) {
+  if (typeof window === "undefined") return;
+  const fast = toFastLightboxSrc(url, width);
+  if (!fast) return;
+  const img = new window.Image();
+  img.decoding = "async";
+  img.src = fast;
+}
+
 export default function PortfolioGalleryClient({
   images,
   title,
@@ -18,6 +38,10 @@ export default function PortfolioGalleryClient({
   useEffect(() => {
     if (lightboxIdx === null) return;
     document.body.style.overflow = "hidden";
+    if (images.length > 1) {
+      prewarmImage(images[(lightboxIdx + 1) % images.length], 1280);
+      prewarmImage(images[(lightboxIdx - 1 + images.length) % images.length], 1280);
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIdx(null);
       if (e.key === "ArrowRight") setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % images.length));
@@ -28,7 +52,7 @@ export default function PortfolioGalleryClient({
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [lightboxIdx, images.length]);
+  }, [lightboxIdx, images]);
 
   return (
     <>
@@ -41,6 +65,8 @@ export default function PortfolioGalleryClient({
               setZoomScale(1);
               setLightboxIdx(idx);
             }}
+            onMouseEnter={() => prewarmImage(url, 1280)}
+            onTouchStart={() => prewarmImage(url, 1280)}
             className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden border border-[var(--card-border)] shadow-md group bg-neutral-900 cursor-pointer active:scale-[0.98] transition-all text-left"
           >
             <StudioImage
@@ -142,7 +168,7 @@ export default function PortfolioGalleryClient({
             )}
 
             <img
-              src={images[lightboxIdx]}
+              src={toFastLightboxSrc(images[lightboxIdx], 1280)}
               alt={`${title} Shot ${lightboxIdx + 1}`}
               className="max-w-[90vw] max-h-[76vh] object-contain rounded-xl shadow-2xl transition-transform duration-200"
               style={{ transform: `scale(${zoomScale})` }}

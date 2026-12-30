@@ -1,174 +1,305 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
-import { Star, Quote, Heart, CheckCircle, MessageSquare, ArrowRight } from "lucide-react";
+import TextReveal from "@/components/TextReveal";
+import { ArrowLeft, Star, Quote, MapPin, ShieldCheck, ExternalLink, Plus, X, CheckCircle2 } from "lucide-react";
+import { STUDIO_INFO } from "@/app/lib/config";
+
+interface ApprovedReview {
+  id: string;
+  name: string;
+  rating: number;
+  comment: string;
+  shootType?: string;
+  source?: string;
+  googleVerified?: boolean;
+  relativeTime?: string;
+}
+
+const CURATED_HIGHLIGHTS: ApprovedReview[] = [
+  {
+    id: "curated-1",
+    name: "Priya & Aditya Deshmukh",
+    shootType: "Maternity Photoshoot",
+    rating: 5,
+    comment:
+      "The luxury gown collection at SK Studio is unbelievable! They made us feel so comfortable during our indoor session, and the cinematic edits took our breath away.",
+  },
+  {
+    id: "curated-2",
+    name: "Snehal & Rohan Kulkarni",
+    shootType: "Newborn Baby Shoot",
+    rating: 5,
+    comment:
+      "Best studio in Pimpri-Chinchwad & Pune! The studio was spotless, warm, and cozy for our 12-day-old baby. Every safety precaution was carefully followed.",
+  },
+  {
+    id: "curated-3",
+    name: "Neha & Vikram Joshi",
+    shootType: "Wedding Story",
+    rating: 5,
+    comment:
+      "Ganesh and the team photographed our entire wedding effortlessly. Looking at the raw authentic emotions they captured still gives us goosebumps.",
+  },
+];
 
 export default function DedicatedTestimonialsPage() {
-  const reviews = [
-    {
-      name: "Pooja & Rahul Sharma",
-      category: "Maternity & Newborn Shoot",
-      rating: 5,
-      date: "Pune • Recent Client",
-      comment: "SK Photo Studio made our maternity shoot absolute magic! The gown collection is top class, and they handled our 15-day-old newborn with so much patience and care. The final canvas frames are hanging in our living room!",
-      avatar: "/img/gallery/maternity-indoor/maternity-indoor-cover.jpeg",
-    },
-    {
-      name: "Aditya & Neha Kulkarni",
-      category: "Destination Wedding",
-      rating: 5,
-      date: "Pune • Married 2024",
-      comment: "The wedding teasers and 4K traditional films created by SK Studio blew our whole family away! They captured every emotional moment without being intrusive. Truly Pune's finest photography team.",
-      avatar: "/img/gallery/wedding/wedding-cover.jpg",
-    },
-    {
-      name: "Sneha & Vikram Joshi",
-      category: "1st Birthday Baby Outdoor",
-      rating: 5,
-      date: "Kothrud, Pune",
-      comment: "Capturing a 1-year-old toddler is tough, but SK Studio's team knew exactly how to make him laugh! Beautiful lighting, vibrant color grading, and prompt delivery.",
-      avatar: "/img/gallery/baby-outdoor/8/SK_00011.JPG",
-    },
-    {
-      name: "Ananya & Rohan Deshmukh",
-      category: "Pre-Wedding Shoot",
-      rating: 5,
-      date: "Lonavala • Pre-Wedding",
-      comment: "From dawn light in Lonavala to romantic sunset shots, the team was full of energy and creative ideas. We got over 150 retouched photos in HD quality!",
-      avatar: "/img/gallery/pre-wedding/pre-wedding-cover.jpg",
-    },
-    {
-      name: "Priya & Amit Patil",
-      category: "Baby Indoor Theme",
-      rating: 5,
-      date: "Wakad, Pune",
-      comment: "The indoor piano set and cute theme props for our baby's shoot were amazing. Temperature-controlled studio made sure baby was super comfortable throughout.",
-      avatar: "/images/about-newborn-stylist-upright.jpg",
-    },
-    {
-      name: "Dr. Meera Iyer",
-      category: "Luxury Photo Frame Order",
-      rating: 5,
-      date: "Baner, Pune",
-      comment: "Ordered 3 handcrafted wooden canvas frames for our family portraits. Premium acrylic glass texture and vibrant colors. 100% recommended!",
-      avatar: "/images/SK_00521.jpg.jpeg",
-    },
-  ];
+  const [approvedReviews, setApprovedReviews] = useState<ApprovedReview[]>([]);
+  const [avgRating, setAvgRating] = useState(5.0);
+  const [showForm, setShowForm] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    shootType: "Maternity Photoshoot",
+    rating: 5,
+    comment: "",
+  });
+
+  useEffect(() => {
+    fetch(`/api/public/reviews?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success) {
+          setApprovedReviews(Array.isArray(data.reviews) ? data.reviews : []);
+          if (data.stats?.averageRating) setAvgRating(Number(data.stats.averageRating));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const listToRender = approvedReviews.length > 0 ? approvedReviews : CURATED_HIGHLIGHTS;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/public/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.message || "Could not submit review.");
+      } else {
+        setSubmitted(true);
+        setForm({ name: "", shootType: "Maternity Photoshoot", rating: 5, comment: "" });
+      }
+    } catch {
+      setErrorMsg("Network error while submitting review.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="relative min-h-screen bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--accent)] selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] font-sans">
       <Navbar />
 
-      <main className="pt-20 pb-12">
-        <section className="pt-2 pb-8 px-6 max-w-7xl mx-auto">
-          <Reveal style="blur" className="text-center mb-16">
-            <span className="inline-block text-xs font-mono tracking-widest text-[var(--accent)] uppercase font-semibold mb-4 px-4 py-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10">
-              Real Client Stories
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display leading-tight tracking-tight mb-6">
-              Loved by <span className="text-[var(--accent)]">1,200+ Families</span>
-            </h1>
-            <p className="text-base sm:text-lg text-[var(--foreground)]/70 max-w-2xl mx-auto leading-relaxed">
-              Read authentic feedback from couples, parents, and families who trusted SK Photo Studio Pune for their most cherished life milestones.
-            </p>
-          </Reveal>
+      <main className="flex-grow pt-24 pb-24">
+        {/* HERO HEADER */}
+        <section className="px-6 md:px-12 py-12 border-b border-[var(--card-border)]">
+          <div className="max-w-7xl mx-auto">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 hover:text-[var(--accent)] transition-colors mb-6"
+            >
+              <ArrowLeft size={14} /> Back to Home
+            </Link>
 
-          {/* GOOGLE RATING STRIP */}
-          <Reveal style="diagonal" className="mb-16">
-            <div className="p-8 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl flex flex-col sm:flex-row items-center justify-around gap-6 text-center">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div>
-                <div className="flex items-center justify-center gap-1 text-amber-400 mb-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={22} className="fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <span className="text-3xl font-extrabold font-display">5.0 / 5.0</span>
-                <p className="text-xs text-[var(--foreground)]/70 mt-0.5">Average Google Client Rating</p>
+                <Reveal style="fade">
+                  <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-[var(--accent)] uppercase mb-3 font-semibold">
+                    <MapPin size={13} /> Google Maps Verified Studio Reviews
+                  </div>
+                </Reveal>
+                <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight font-display">
+                  <TextReveal text="Client Stories & Reviews." />
+                </h1>
               </div>
 
-              <div className="h-12 w-[1px] bg-[var(--card-border)] hidden sm:block" />
-
-              <div>
-                <span className="text-3xl font-extrabold font-display text-[var(--accent)]">100%</span>
-                <p className="text-xs text-[var(--foreground)]/70 mt-0.5">Satisfaction & Quality</p>
-              </div>
-
-              <div className="h-12 w-[1px] bg-[var(--card-border)] hidden sm:block" />
-
-              <div>
-                <span className="text-3xl font-extrabold font-display">5+ Years</span>
-                <p className="text-xs text-[var(--foreground)]/70 mt-0.5">Trusted Studio Reputation in Pune</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setErrorMsg("");
+                    setShowForm(true);
+                  }}
+                  className="px-5 py-3 rounded-full bg-[var(--accent)] text-black font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus size={14} /> Submit Review
+                </button>
+                <a
+                  href={STUDIO_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-5 py-3 rounded-full border border-[var(--card-border)] bg-[var(--card-bg)] text-xs font-bold flex items-center gap-1.5 hover:border-[var(--accent)]"
+                >
+                  Rate Us on Google Maps <ExternalLink size={13} />
+                </a>
               </div>
             </div>
-          </Reveal>
 
-          {/* REVIEWS GRID */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {reviews.map((rev, i) => (
-              <Reveal key={rev.name} style="blur" delayMs={i * 80}>
-                <div className="h-full p-8 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl flex flex-col justify-between hover:border-[var(--accent)]/50 transition-all duration-300 relative group">
+            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)]">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 block">
+                  Rating
+                </span>
+                <span className="text-2xl font-black font-mono text-[var(--accent)]">
+                  {avgRating.toFixed(1)} ★
+                </span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)]">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 block">
+                  Approved Reviews
+                </span>
+                <span className="text-2xl font-black font-mono">{approvedReviews.length}</span>
+              </div>
+              <div className="col-span-2 p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 block">
+                    Verified Studio Pin
+                  </span>
+                  <span className="text-xs font-bold">
+                    Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Pune 411031
+                  </span>
+                </div>
+                <ShieldCheck size={20} className="text-emerald-500 shrink-0" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* REVIEWS GRID */}
+        <section className="max-w-7xl mx-auto px-6 md:px-12 mt-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {listToRender.map((rev, idx) => (
+              <Reveal key={rev.id} style="fade" delayMs={idx * 70}>
+                <div className="p-7 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] h-full flex flex-col justify-between gap-5 shadow-sm">
                   <div>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-1 text-amber-400">
-                        {[...Array(rev.rating)].map((_, idx) => (
-                          <Star key={idx} size={16} className="fill-amber-400 text-amber-400" />
+                        {Array.from({ length: Number(rev.rating) || 5 }).map((_, i) => (
+                          <Star key={i} size={14} fill="currentColor" />
                         ))}
                       </div>
-                      <Quote size={24} className="text-[var(--accent)] opacity-40 group-hover:opacity-100 transition-opacity" />
+                      {rev.googleVerified || rev.source === "google_maps" ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 border border-blue-500/25 text-[10px] font-bold">
+                          <ShieldCheck size={11} /> Google Maps
+                        </span>
+                      ) : (
+                        <Quote size={18} className="text-[var(--accent)] opacity-60" />
+                      )}
                     </div>
-
-                    <p className="text-sm text-[var(--foreground)]/80 leading-relaxed font-sans font-light mb-6">
-                      "{rev.comment}"
+                    <p className="text-sm text-neutral-700 leading-relaxed">
+                      &ldquo;{rev.comment}&rdquo;
                     </p>
                   </div>
-
-                  <div className="pt-4 border-t border-[var(--card-border)] flex items-center gap-3">
-                    <div className="relative w-11 h-11 rounded-full overflow-hidden border border-[var(--accent)]/40 shrink-0 bg-black">
-                      <Image
-                        src={rev.avatar}
-                        alt={rev.name}
-                        fill
-                        sizes="44px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-extrabold text-[var(--foreground)] font-display">{rev.name}</h4>
-                      <p className="text-[11px] text-[var(--accent)] font-mono font-medium">{rev.category}</p>
+                  <div className="pt-4 border-t border-[var(--card-border)]">
+                    <div className="font-bold text-sm">{rev.name}</div>
+                    <div className="text-[11px] font-mono text-neutral-500">
+                      {rev.shootType || "Studio Client"}
+                      {rev.relativeTime ? ` • ${rev.relativeTime}` : ""}
                     </div>
                   </div>
                 </div>
               </Reveal>
             ))}
           </div>
-
-          {/* CALL TO ACTION */}
-          <Reveal style="blur" className="mt-20">
-            <div className="p-10 sm:p-14 rounded-3xl border border-[var(--accent)]/40 shadow-2xl text-white relative overflow-hidden min-h-[300px] flex flex-col items-center justify-center text-center">
-              <Image src="/images/sk_studio_pune_1726027106_3454488205886241451_63216979904_-_Copy.jpg" alt="Call to Action Background" fill sizes="100vw" className="object-cover object-top z-0" />
-              <div className="absolute inset-0 bg-black/20 z-0 pointer-events-none" />
-              <h2 className="text-3xl sm:text-4xl font-extrabold font-display mb-4 relative z-10">
-                Ready to Capture Your Story?
-              </h2>
-              <p className="text-sm sm:text-base text-gray-300 max-w-xl mx-auto mb-8 leading-relaxed relative z-10">
-                Book a consultation or session with SK Photo Studio Pune today and turn your special moments into timeless portraits.
-              </p>
-              <Link
-                href="/#contact"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[var(--accent)] text-black font-extrabold text-sm uppercase tracking-wider hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl relative z-10"
-              >
-                <span>Book a Session Now</span>
-                <ArrowRight className="w-4 h-4 stroke-[3]" />
-              </Link>
-            </div>
-          </Reveal>
         </section>
       </main>
+
+      {showForm && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowForm(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] p-6 sm:p-8 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 text-neutral-500 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+
+            {submitted ? (
+              <div className="py-6 text-center flex flex-col items-center gap-3">
+                <CheckCircle2 size={46} className="text-emerald-500" />
+                <h3 className="text-xl font-extrabold font-display">Review Queued for Approval!</h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Your review has been submitted and will be displayed after admin approval.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <h3 className="text-xl font-extrabold font-display">Write a Studio Review</h3>
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500">
+                    {errorMsg}
+                  </div>
+                )}
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Your Name *"
+                  className="px-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm focus:border-[var(--accent)] focus:outline-none"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <select
+                    value={form.shootType}
+                    onChange={(e) => setForm({ ...form, shootType: e.target.value })}
+                    className="px-3 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs focus:outline-none"
+                  >
+                    <option value="Maternity Photoshoot">Maternity Shoot</option>
+                    <option value="Newborn Baby Shoot">Newborn Shoot</option>
+                    <option value="Baby Portrait">Baby Portrait</option>
+                    <option value="Wedding Story">Wedding Story</option>
+                  </select>
+                  <select
+                    value={form.rating}
+                    onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
+                    className="px-3 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs focus:outline-none"
+                  >
+                    <option value={5}>5 ★</option>
+                    <option value={4}>4 ★</option>
+                    <option value={3}>3 ★</option>
+                  </select>
+                </div>
+                <textarea
+                  rows={4}
+                  required
+                  value={form.comment}
+                  onChange={(e) => setForm({ ...form, comment: e.target.value })}
+                  placeholder="Share your feedback..."
+                  className="px-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm resize-none focus:border-[var(--accent)] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 rounded-xl bg-[var(--accent)] text-black font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  {submitting ? "Submitting..." : "Submit for Admin Approval"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

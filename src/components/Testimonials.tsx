@@ -1,215 +1,344 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Star, Quote, MapPin, ShieldCheck, ExternalLink, Plus, X, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 import Reveal from "@/components/Reveal";
 import TextReveal from "@/components/TextReveal";
-import StudioImage from "@/components/StudioImage";
 import { useContent } from "@/components/Providers";
+import { STUDIO_INFO } from "@/app/lib/config";
 
-interface Review {
-  id: number | string;
+interface ReviewItem {
+  id: string;
   name: string;
-  role: string;
-  avatar: string;
   rating: number;
-  text: string;
+  shootType?: string;
+  comment: string;
+  source?: string;
+  googleVerified?: boolean;
+  relativeTime?: string;
 }
 
-export default function Testimonials() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { content } = useContent();
-  const reviewsData = content?.testimonials || [];
+const FALLBACK_REVIEWS: ReviewItem[] = [
+  {
+    id: "editorial-1",
+    name: "Priya & Aditya Deshmukh",
+    rating: 5,
+    shootType: "Maternity Photoshoot",
+    comment:
+      "The luxury gown collection and gentle lighting team at SK Studio made our maternity session effortless. Every retouched frame feels timeless.",
+  },
+  {
+    id: "editorial-2",
+    name: "Snehal & Rohan Kulkarni",
+    rating: 5,
+    shootType: "Newborn Baby Shoot",
+    comment:
+      "Their temperature-controlled newborn studio was spotless and peaceful. Our baby slept right through every setup and the portraits are priceless.",
+  },
+  {
+    id: "editorial-3",
+    name: "Neha & Vikram Joshi",
+    rating: 5,
+    shootType: "Candid Wedding Story",
+    comment:
+      "From drone entries to candid emotions, Ganesh and team captured every ritual without ever feeling intrusive. Best studio in Pimpri-Chinchwad.",
+  },
+];
 
-  const reviews: Review[] =
-    reviewsData.length > 0
-      ? reviewsData
-      : [
-          {
-            id: 1,
-            name: "Swati Agrawal",
-            role: "Google Reviews",
-            avatar: "/img/clients/1.jpg",
-            rating: 5,
-            text: "Amazing experience !! Kids photoshoot is never easy, but the team did it with so much grace. I just loved the way SK Studio team handled my kid and captured the beautiful pictures which I will cherish for life.",
-          },
-          {
-            id: 2,
-            name: "Anisha Gopinathan",
-            role: "Google Reviews",
-            avatar: "/img/gallery/Themes/SK_00064.JPG",
-            rating: 5,
-            text: "We had an amazing experience for our maternity photoshoot! The team came with all required equipment and props and captured beautiful pictures. The photographer made us feel so comfortable throughout.",
-          },
-          {
-            id: 3,
-            name: "Prasad More",
-            role: "Google Reviews",
-            avatar: "/img/clients/1.jpg",
-            rating: 5,
-            text: "We had an amazing experience with SK Studio for our maternity photoshoot! The photographer was incredibly talented and made us feel so comfortable throughout the session. Highly recommend!",
-          },
-        ];
+export default function Testimonials() {
+  const { content, realtimeTick } = useContent();
+  const [approvedReviews, setApprovedReviews] = useState<ReviewItem[]>([]);
+  const [avgRating, setAvgRating] = useState<number>(5.0);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    shootType: "Maternity Photoshoot",
+    rating: 5,
+    comment: "",
+  });
 
   useEffect(() => {
-    if (reviews.length <= 1 || paused) return;
-    const interval = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % reviews.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [reviews.length, paused]);
+    let active = true;
+    const loadApproved = async () => {
+      try {
+        const res = await fetch(`/api/public/reviews?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (active && data?.success) {
+          setApprovedReviews(Array.isArray(data.reviews) ? data.reviews : []);
+          if (data.stats?.averageRating) {
+            setAvgRating(Number(data.stats.averageRating));
+          }
+        }
+      } catch {}
+    };
+    loadApproved();
+    return () => {
+      active = false;
+    };
+  }, [realtimeTick]);
 
-  const handlePrev = () => {
-    setActiveIdx((prev) => (prev - 1 + reviews.length) % reviews.length);
+  const fallbackFromContent: ReviewItem[] = Array.isArray(content?.testimonials)
+    ? content.testimonials.map((t: any, i: number) => ({
+        id: `c-rev-${i}`,
+        name: t.name || "Happy Client",
+        rating: Number(t.rating) || 5,
+        shootType: t.role || "Studio Session",
+        comment: t.quote || "",
+      }))
+    : FALLBACK_REVIEWS;
+
+  const displayedReviews =
+    approvedReviews.length > 0 ? approvedReviews.slice(0, 6) : fallbackFromContent.slice(0, 3);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/public/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.message || "Please check your review details.");
+      } else {
+        setSubmittedNotice(true);
+        setForm({ name: "", shootType: "Maternity Photoshoot", rating: 5, comment: "" });
+      }
+    } catch {
+      setErrorMsg("Network error submitting your review.");
+    } finally {
+      setSubmitting(false);
+    }
   };
-
-  const handleNext = () => {
-    setActiveIdx((prev) => (prev + 1) % reviews.length);
-  };
-
-  const current = reviews[activeIdx % reviews.length] || {
-    id: 0,
-    name: "",
-    role: "",
-    avatar: "/img/clients/1.jpg",
-    rating: 5,
-    text: "",
-  };
-
-  const marqueeClients = [
-    "Force Motors",
-    "Nirman Greens",
-    "GK Builders",
-    "Mahindra & Mahindra",
-    "Bajaj Auto",
-    "Ghar Soaps",
-    "GVR Group",
-    "One Group",
-    "Sonigra Group",
-    "Aswani Associates",
-  ];
 
   return (
     <section
       id="testimonials"
-      className="pt-12 md:pt-16 pb-0 px-4 md:px-12 bg-[var(--background)] border-t border-[var(--card-border)] relative overflow-hidden"
+      className="py-16 md:py-24 px-4 md:px-12 bg-[var(--background)] relative overflow-hidden border-t border-[var(--card-border)]"
     >
-      <div className="max-w-6xl mx-auto flex flex-col gap-6 md:gap-10">
-        <div className="flex flex-col items-center text-center">
-          <span className="text-[10px] md:text-xs font-bold tracking-[0.3em] text-[var(--accent)] uppercase font-mono mb-2">
-            Client Stories · 5.0 ★ Rated
-          </span>
-          <TextReveal
-            text="What People Say"
-            style="mask"
-            className="text-3xl md:text-5xl font-extrabold tracking-tight font-display text-[var(--foreground)]"
-          />
-        </div>
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div>
+            <Reveal style="fade">
+              <div className="inline-flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-[var(--accent)] uppercase font-bold">
+                <MapPin size={13} /> Google Maps Verified Studio Reviews
+              </div>
+            </Reveal>
+            <h2 className="mt-2 text-3xl sm:text-5xl font-extrabold tracking-tight font-display text-[var(--foreground)]">
+              <TextReveal text="Loved by Pune Families." />
+            </h2>
+          </div>
 
-        {/* High-Contrast Dark Obsidian Carousel Spotlight Card */}
-        <Reveal style="slide-up" className="max-w-4xl mx-auto w-full relative group">
-          <div
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            className="relative rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl bg-[#0b0b0f] text-white border border-white/15 overflow-hidden hover:border-[#d1b06c]/50 transition-all duration-500"
-          >
-            {/* Ambient Gold Quote Watermark */}
-            <div className="absolute top-0 right-6 -translate-y-4 text-[#d1b06c] opacity-[0.07] pointer-events-none rotate-12">
-              <svg width="170" height="170" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M14.017 21L16.417 14.5C16.417 14.5 13.9 14.2 13.9 10.5C13.9 6.8 17.5 3 21.017 3V7.5C21.017 7.5 18.5 7.8 18.5 10.5C18.5 13.2 21.017 13.5 21.017 13.5L18.517 21H14.017ZM2.017 21L4.417 14.5C4.417 14.5 1.9 14.2 1.9 10.5C1.9 6.8 5.5 3 9.017 3V7.5C9.017 7.5 6.5 7.8 6.5 10.5C6.5 13.2 9.017 13.5 9.017 13.5L6.517 21H2.017Z" />
-              </svg>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm">
+              <div className="flex items-center gap-0.5 text-amber-400">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <Star key={idx} size={13} fill="currentColor" />
+                ))}
+              </div>
+              <span className="text-xs font-extrabold font-mono text-[var(--foreground)]">
+                {avgRating.toFixed(1)} ★
+              </span>
+              <span className="text-[11px] text-neutral-500">
+                {approvedReviews.length > 0
+                  ? `${approvedReviews.length} Approved`
+                  : "Google Rated"}
+              </span>
             </div>
 
-            <div className="flex flex-col gap-5 relative z-10">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1">
-                  {[...Array(current.rating || 5)].map((_, i) => (
-                    <Star key={i} size={16} fill="#d1b06c" stroke="#d1b06c" />
-                  ))}
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-white/50">
-                  Verified Client Review
-                </span>
-              </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedNotice(false);
+                setErrorMsg("");
+                setModalOpen(true);
+              }}
+              className="px-4 py-2.5 rounded-full bg-[var(--accent)] text-black font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
+            >
+              <Plus size={14} /> Write Review
+            </button>
 
-              <p className="text-sm sm:text-base md:text-xl text-white/95 font-display italic leading-relaxed font-light min-h-[84px]">
-                &quot;{current.text}&quot;
-              </p>
+            <a
+              href={STUDIO_INFO.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2.5 rounded-full border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground)] font-semibold text-xs flex items-center gap-1.5 hover:border-[var(--accent)] transition-colors"
+            >
+              Google Maps <ExternalLink size={13} />
+            </a>
+          </div>
+        </div>
 
-              <div className="flex items-center justify-between w-full pt-4 border-t border-white/10">
-                <div className="flex items-center gap-3">
-                  <div className="relative w-11 h-11 md:w-12 md:h-12 rounded-full overflow-hidden border border-[#d1b06c]/60 bg-black shrink-0">
-                    <StudioImage
-                      src={current.avatar || "/img/clients/1.jpg"}
-                      fallbackSrc="/img/clients/1.jpg"
-                      alt={current.name}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col">
-                    <h4 className="text-sm font-bold text-white font-display leading-tight">
-                      {current.name}
-                    </h4>
-                    <span className="text-[11px] text-[#d1b06c] font-mono">{current.role}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 select-none shrink-0">
-                  <div className="hidden sm:flex items-center gap-1.5 mr-2">
-                    {reviews.map((r, i) => (
-                      <button
-                        key={r.id || i}
-                        type="button"
-                        onClick={() => setActiveIdx(i)}
-                        aria-label={`View review ${i + 1}`}
-                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                          i === activeIdx ? "w-6 bg-[#d1b06c]" : "w-1.5 bg-white/30"
-                        }`}
-                      />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {displayedReviews.map((review, idx) => (
+            <motion.article
+              key={review.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.45, delay: idx * 0.06 }}
+              className="p-6 sm:p-7 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between gap-5"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-1 text-amber-400">
+                    {Array.from({ length: Number(review.rating) || 5 }).map((_, i) => (
+                      <Star key={i} size={14} fill="currentColor" />
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Previous Review"
-                    className="p-2.5 md:p-3 rounded-full border border-white/15 bg-white/5 text-white hover:border-[#d1b06c] hover:text-[#d1b06c] active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Next Review"
-                    className="p-2.5 md:p-3 rounded-full border border-white/15 bg-white/5 text-white hover:border-[#d1b06c] hover:text-[#d1b06c] active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                  {review.googleVerified || review.source === "google_maps" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 border border-blue-500/25 text-[10px] font-bold">
+                      <ShieldCheck size={11} /> Google Review
+                    </span>
+                  ) : (
+                    <Quote size={18} className="text-[var(--accent)] opacity-60" />
+                  )}
+                </div>
+
+                <p className="text-sm text-neutral-700 leading-relaxed">
+                  &ldquo;{review.comment}&rdquo;
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-bold text-[var(--foreground)]">{review.name}</h4>
+                  <span className="text-[11px] font-mono text-neutral-500">
+                    {review.shootType || "Verified Client"}
+                    {review.relativeTime ? ` • ${review.relativeTime}` : ""}
+                  </span>
                 </div>
               </div>
-            </div>
-          </div>
-        </Reveal>
+            </motion.article>
+          ))}
+        </div>
 
-        {/* Brand Marquee */}
-        <div className="w-full overflow-hidden py-6 border-y border-[var(--card-border)] relative">
-          <div className="absolute top-0 bottom-0 left-0 w-16 md:w-24 bg-gradient-to-r from-[var(--background)] to-transparent z-10 pointer-events-none" />
-          <div className="absolute top-0 bottom-0 right-0 w-16 md:w-24 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
-
-          <div className="animate-marquee gap-14 items-center">
-            {[...marqueeClients, ...marqueeClients].map((client, idx) => (
-              <span
-                key={`m-${idx}`}
-                className="text-lg md:text-2xl font-bold tracking-[0.2em] uppercase font-accent text-neutral-300 hover:text-[var(--accent)] transition-colors select-none whitespace-nowrap"
-              >
-                {client}
-              </span>
-            ))}
-          </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/testimonials"
+            className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors border-b border-[var(--accent)]/40 pb-1"
+          >
+            View All Approved Stories &amp; Leave Google Review &rarr;
+          </Link>
         </div>
       </div>
+
+      {/* WRITE REVIEW MODAL */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] p-6 sm:p-8 shadow-2xl relative text-[var(--foreground)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 text-neutral-500 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+
+            {submittedNotice ? (
+              <div className="py-6 text-center flex flex-col items-center gap-3">
+                <CheckCircle2 size={46} className="text-emerald-500" />
+                <h3 className="text-xl font-extrabold font-display">Review Sent for Approval!</h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Thank you! Your review is safely saved and will appear on our website once approved by the SK Studio admin.
+                </p>
+                <a
+                  href={STUDIO_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] underline"
+                >
+                  Also share on Google Maps <ExternalLink size={12} />
+                </a>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--accent)] font-bold">
+                    Client Feedback
+                  </span>
+                  <h3 className="text-xl font-extrabold font-display mt-1">
+                    Share Your SK Studio Experience
+                  </h3>
+                  <p className="text-[11px] text-neutral-500 mt-1">
+                    Reviewed by our admin team before publishing live.
+                  </p>
+                </div>
+
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Your Name *"
+                  className="px-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm focus:border-[var(--accent)] focus:outline-none"
+                />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <select
+                    value={form.shootType}
+                    onChange={(e) => setForm({ ...form, shootType: e.target.value })}
+                    className="px-3.5 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value="Maternity Photoshoot">Maternity Shoot</option>
+                    <option value="Newborn Baby Shoot">Newborn Shoot</option>
+                    <option value="Baby Indoor & Cake">Baby Portrait</option>
+                    <option value="Pre-Wedding & Wedding">Wedding / Pre-Wed</option>
+                    <option value="Photo Frames">Photo Frames</option>
+                  </select>
+
+                  <select
+                    value={form.rating}
+                    onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
+                    className="px-3.5 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value={5}>5 ★ Excellent</option>
+                    <option value={4}>4 ★ Very Good</option>
+                    <option value={3}>3 ★ Good</option>
+                  </select>
+                </div>
+
+                <textarea
+                  rows={4}
+                  required
+                  value={form.comment}
+                  onChange={(e) => setForm({ ...form, comment: e.target.value })}
+                  placeholder="Tell future families about your photoshoot experience..."
+                  className="px-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm resize-none focus:border-[var(--accent)] focus:outline-none"
+                />
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 rounded-xl bg-[var(--accent)] text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  {submitting ? "Submitting..." : "Submit for Admin Approval"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

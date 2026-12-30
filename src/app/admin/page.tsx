@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { 
   Users, Calendar, Award, RefreshCw, ShieldAlert, LogOut, Terminal, Lock,
   Sun, Moon, X, Check, Signature, Settings, Image as ImageIcon, Wand2,
-  MessageSquare, CreditCard, UserCog
+  MessageSquare, CreditCard, UserCog, Package, Star
 } from "lucide-react";
 
 // Import modular views
@@ -16,8 +16,10 @@ import MessagingView from "@/components/admin/MessagingView";
 import EnquiriesView from "@/components/admin/EnquiriesView";
 import PaymentsView from "@/components/admin/PaymentsView";
 import UsersView from "@/components/admin/UsersView";
+import PackagesManagerView from "@/components/admin/PackagesManagerView";
+import ReviewsManagerView from "@/components/admin/ReviewsManagerView";
 
-const VALID_ADMIN_TABS = ["dashboard", "users", "bookings", "enquiries", "messaging", "payments"];
+const VALID_ADMIN_TABS = ["dashboard", "users", "bookings", "enquiries", "packages", "reviews", "messaging", "payments"];
 
 export default function AdminPage() {
   const router = useRouter();
@@ -110,7 +112,7 @@ export default function AdminPage() {
   const [crew, setCrew] = useState<string[]>(["Ganesh SK", "Sunil K", "Rohit P"]);
   const [settings, setSettings] = useState<any>({
     studioName: "SK Studio Pune",
-    address: "Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039",
+    address: "Ventila Park Colony, Ventila Building, Shop 1, Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Maharashtra 411031",
     phone: "+91 93071 12119",
     email: "skstudiopune@gmail.com",
     hours: "Mon - Sun: 9:00 AM - 8:00 PM"
@@ -292,6 +294,10 @@ export default function AdminPage() {
         setEnquiries(prev => prev.filter(e => e.bookingId !== delId && e.id !== delId && e.id !== `enq-${delId}`));
       } else if (payload.type === "new_user") {
         setToastAlert(`👤 New User Registered: ${payload.data?.name || "Client"}`);
+      } else if (payload.type === "review_submitted") {
+        setToastAlert(`⭐ New Review Pending Approval from ${payload.data?.name || "Client"}`);
+      } else if (payload.type === "google_reviews_synced") {
+        setToastAlert(`🗺️ Synced ${payload.count || ""} Google Maps review(s) to Pending Approval`);
       }
 
       // Auto dismiss toast after 6 seconds
@@ -608,6 +614,8 @@ export default function AdminPage() {
         { id: "users", label: "Users & Accounts", icon: <UserCog size={16} /> },
         { id: "bookings", label: "Bookings", icon: <Calendar size={16} /> },
         { id: "enquiries", label: "Enquiries", icon: <Users size={16} /> },
+        { id: "packages", label: "Packages", icon: <Package size={16} /> },
+        { id: "reviews", label: "Google & Reviews", icon: <Star size={16} /> },
         { id: "messaging", label: "Messages", icon: <MessageSquare size={16} /> },
         { id: "payments", label: "Payments & Invoices", icon: <CreditCard size={16} /> }
       ]
@@ -635,6 +643,16 @@ export default function AdminPage() {
         return {
           title: "Enquiries Pipeline",
           desc: "Track client leads, manage service inquiry pipeline stages, and convert leads to confirmed bookings."
+        };
+      case "packages":
+        return {
+          title: "Curated Photoshoot Packages",
+          desc: "Add, edit, toggle visibility, or remove curated photography tiers synced directly to the homepage."
+        };
+      case "reviews":
+        return {
+          title: "Google Maps & Client Reviews",
+          desc: "Sync Google Maps reviews and approve or hide client reviews before displaying them publicly."
         };
       case "messaging":
         return {
@@ -803,6 +821,22 @@ export default function AdminPage() {
             enquiries={enquiries}
             saveTransaction={saveTransaction}
             crew={crew}
+          />
+        )}
+
+        {activeTab === "packages" && (
+          <PackagesManagerView
+            isDark={isDark}
+            packages={packages}
+            saveTransaction={saveTransaction}
+          />
+        )}
+
+        {activeTab === "reviews" && (
+          <ReviewsManagerView
+            reviews={reviews}
+            saveTransaction={saveTransaction}
+            fetchDashboardData={fetchDashboardData}
           />
         )}
 

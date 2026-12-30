@@ -16,7 +16,31 @@ export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [dynamicPackageSearch, setDynamicPackageSearch] = useState<
+    { title: string; description: string; href: string; type: string }[]
+  >([]);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!searchOpen && dynamicPackageSearch.length > 0 && realtimeTick === 0) return;
+    fetch(`/api/public/packages?t=${Date.now()}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && Array.isArray(d.packages)) {
+          setDynamicPackageSearch(
+            d.packages
+              .filter((p: any) => p.isActive !== false)
+              .map((p: any) => ({
+                title: `${p.name} (₹${Number(p.offerPrice || p.price).toLocaleString("en-IN")})`,
+                description: `${p.duration} • ${p.editedPhotos} Edited Photos • ${p.albums}`,
+                href: "/#packages",
+                type: "Package",
+              }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [searchOpen, realtimeTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const [megaOpen, setMegaOpen] = useState(false);
   const megaMenuRef = useRef<HTMLLIElement>(null);
   const isDark = theme === "dark";
@@ -250,14 +274,20 @@ export default function Navbar() {
 
   const searchableItems = [
     { title: "Home", description: "Welcome, highlights, and studio overview", href: "/", type: "Page" },
-    { title: "Photoshoot Packages & Quote Calculator", description: "Transparent pricing & custom shoot builder", href: "/#packages", type: "Packages" },
+    { title: "Photoshoot Packages & Pricing", description: "Transparent pricing & custom shoot tiers", href: "/#packages", type: "Packages" },
+    { title: "Build Your Custom Photoshoot Plan & Budget", description: "Custom quote estimator with indoor/outdoor & optional budget", href: "/#quote-estimator", type: "Planner" },
+    { title: "Raw vs Edited Retouch Comparison", description: "Interactive before and after exposure slider", href: "/#retouch-compare", type: "Showcase" },
+    { title: "Google Maps Reviews & Stories", description: "Verified client testimonials & Google Maps studio rating", href: "/#testimonials", type: "Reviews" },
     { title: "About SK Studio Pune", description: "Our story, 5+ years excellence, and creative team", href: "/about", type: "Page" },
     { title: "Portfolio Vault", description: "Browse all wedding, maternity, baby, and theme shoots", href: "/portfolio", type: "Page" },
+    { title: "Family Portraits Gallery", description: "Studio and outdoor generational family portraits", href: "/portfolio/family", type: "Portfolio" },
     { title: "Our 5-Step Process", description: "Consultation, wardrobe styling, shoot day, and delivery", href: "/process", type: "Page" },
     { title: "Client Testimonials", description: "5.0★ rated reviews from 1,200+ Pune families", href: "/testimonials", type: "Page" },
-    { title: "Contact & Book Session", description: "Schedule a photoshoot in Bhosari, Pune or WhatsApp us", href: "/contact", type: "Page" },
+    { title: "Contact, Map & Book Session", description: "Schedule a photoshoot in Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Pune or WhatsApp us", href: "/contact", type: "Page" },
     { title: "Custom Photo Frames", description: "Handcrafted wooden, acrylic, metal, and canvas frames", href: "/photo-frames", type: "Catalog" },
+    { title: "Frequently Asked Questions (FAQ)", description: "Safety, maternity gowns, delivery speed & locations", href: "/#faq", type: "FAQ" },
     { title: "My Bookings", description: "Track your bookings, status, and studio messages", href: "/bookings", type: "Account" },
+    ...dynamicPackageSearch,
     { title: "Wedding Segment", description: "Cinematic wedding photography & 4K films", href: "/services/wedding-segment", type: "Service" },
     { title: "Pre-Wedding Shoot", description: "Romantic couple photoshoots around Pune & Lonavala", href: "/services/pre-wedding", type: "Service" },
     { title: "Haldi Shoot", description: "Vibrant traditional haldi ceremony highlights", href: "/services/haldi", type: "Service" },
@@ -572,15 +602,17 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Iconic Mobile Menu Button (Three Dots) */}
+          {/* Upgraded Mobile Menu Button (Tactile Three-Dot Trigger) */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open Menu"
-            className="w-10 h-10 rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-center gap-1 text-[var(--foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all lg:hidden shadow-sm"
+            aria-expanded={mobileMenuOpen}
+            className="group relative h-11 px-3.5 rounded-full bg-[var(--card-bg)]/95 backdrop-blur-md border border-[var(--card-border)] flex items-center justify-center gap-1.5 text-[var(--foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-all lg:hidden shadow-sm cursor-pointer"
           >
-            <span className="w-1 h-1 rounded-full bg-current transition-colors" />
-            <span className="w-1 h-1 rounded-full bg-current transition-colors" />
-            <span className="w-1 h-1 rounded-full bg-current transition-colors" />
+            <span className="w-1.5 h-1.5 rounded-full bg-current transition-transform duration-300 group-hover:scale-125" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#d1b06c] transition-transform duration-300 group-hover:scale-125" />
+            <span className="w-1.5 h-1.5 rounded-full bg-current transition-transform duration-300 group-hover:scale-125" />
           </button>
 
           {/* Theme Switch Removed */}

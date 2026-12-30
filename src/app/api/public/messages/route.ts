@@ -27,7 +27,7 @@ function generateAutoReply(userMsg: string): string {
   } else if (query.includes("wedding") || query.includes("pre-wedding") || query.includes("haldi")) {
     return "💍 Congratulations! Our Wedding Segment covers pre-wedding, haldi, marriage ceremony & cinematic teasers. Contact us at +91 93071 12119 for date availability!";
   } else if (query.includes("address") || query.includes("location") || query.includes("where")) {
-    return "📍 Studio Address: Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039. We are open Monday to Sunday!";
+    return "📍 Studio Address: Ventila Park Colony, Ventila Building, Shop 1, Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Maharashtra 411031. Maps: https://maps.app.goo.gl/EQD3XCnd3bNyd8GG6 — Open Monday to Sunday!";
   }
 
   return "Thank you for reaching out to SK Photo Studio Pune! We have logged your request. Our team will respond shortly. For urgent inquiries, WhatsApp us at +91 93071 12119.";

@@ -21,11 +21,11 @@ export const metadata: Metadata = {
     template: "%s | SK Photo Studio Pune",
   },
   description:
-    "SK Photo Studio is Pune's premier professional photography studio in Bhosari specializing in cinematic wedding photography, maternity portraits (indoor & outdoor), newborn & baby shoots, and luxury handcrafted photo frames.",
+    "SK Photo Studio Pune is a premier professional photography studio in Ganesh Nagar, Bopkhel, Pimpri-Chinchwad specializing in cinematic wedding photography, maternity portraits (indoor & outdoor), newborn & baby shoots, and luxury handcrafted photo frames.",
   keywords: [
     "best photo studio in pune",
     "photo studio near me",
-    "photo studio in bhosari pune",
+    "photo studio in bopkhel pimpri chinchwad pune",
     "SK Photo Studio Pune",
     "SK Studio Pune",
     "maternity photoshoot pune",
@@ -96,15 +96,15 @@ const jsonLdData = {
       logo: `${SITE_URL}/icon.png`,
       image: `${SITE_URL}/images/hero-desktop.jpg`,
       description:
-        "SK Photo Studio Pune specializes in cinematic wedding photography, indoor & outdoor maternity portraits, certified-safe newborn & baby shoots, and handcrafted photo frames in Bhosari, Pune.",
+        "SK Photo Studio Pune specializes in cinematic wedding photography, indoor & outdoor maternity portraits, certified-safe newborn & baby shoots, and handcrafted photo frames in Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Pune.",
       telephone: "+919307112119",
       email: STUDIO_INFO.email,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Sakubai Gawali Gardan, Shriram Colony, Bhosari",
-        addressLocality: "Pune",
+        streetAddress: STUDIO_INFO.streetAddress,
+        addressLocality: "Pimpri-Chinchwad, Pune",
         addressRegion: "Maharashtra",
-        postalCode: "411039",
+        postalCode: STUDIO_INFO.postalCode,
         addressCountry: "IN",
       },
       geo: {
@@ -118,7 +118,7 @@ const jsonLdData = {
         opens: "09:00",
         closes: "20:00",
       },
-      areaServed: ["Pune", "Pimpri-Chinchwad", "Bhosari", "Lonavala", "Maharashtra"],
+      areaServed: ["Pune", "Pimpri-Chinchwad", "Bopkhel", "Dighi", "Bhosari", "Lonavala", "Maharashtra"],
       sameAs: [STUDIO_INFO.instagram, STUDIO_INFO.youtube, STUDIO_INFO.facebook],
       aggregateRating: {
         "@type": "AggregateRating",

@@ -31,6 +31,7 @@ export default function ContactForm() {
     date: "",
     slot: TIME_SLOTS[1],
     price: 0,
+    budget: "",
     message: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -41,14 +42,21 @@ export default function ContactForm() {
   // Listen to package/estimator pre-fills from PackagesShowcase
   useEffect(() => {
     const onPrefill = (event: Event) => {
-      const custom = event as CustomEvent<{ service?: string; message?: string; price?: number }>;
+      const custom = event as CustomEvent<{
+        service?: string;
+        details?: string;
+        message?: string;
+        price?: number;
+        budget?: string;
+      }>;
       const detail = custom.detail;
       if (!detail) return;
       setFormData((prev) => ({
         ...prev,
         service: detail.service || prev.service,
-        message: detail.message || prev.message,
-        price: detail.price || prev.price,
+        message: detail.details || detail.message || prev.message,
+        price: detail.price ?? prev.price,
+        budget: detail.budget ?? prev.budget,
       }));
       setIsSuccess(false);
       window.setTimeout(() => {
@@ -109,6 +117,7 @@ export default function ContactForm() {
     try {
       const combinedMessage = [
         formData.slot ? `Preferred Slot: ${formData.slot}` : "",
+        formData.budget.trim() ? `Client Comfort Budget: ${formData.budget.trim()}` : "",
         formData.message.trim(),
       ]
         .filter(Boolean)
@@ -124,6 +133,7 @@ export default function ContactForm() {
           service: formData.service,
           date: formData.date,
           price: formData.price,
+          budget: formData.budget.trim() || undefined,
           message: combinedMessage,
         }),
       });
@@ -238,13 +248,13 @@ export default function ContactForm() {
                 </span>
                 <a
                   data-edit-id="contact.address"
-                  href="https://maps.app.goo.gl/BNVEcSovZRCPRdaj7"
+                  href="https://maps.app.goo.gl/EQD3XCnd3bNyd8GG6"
                   target="_blank"
                   rel="noreferrer"
                   className="font-sans font-normal text-sm md:text-base max-w-sm text-neutral-700 hover:text-[var(--accent)] transition-colors leading-relaxed"
                 >
                   {content?.contact?.address ||
-                    "SK STUDIO PUNE, Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra 411039."}
+                    "SK STUDIO PUNE, Ventila Park Colony, Ventila Building, Shop 1, Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Maharashtra 411031"}
                 </a>
               </div>
             </div>
@@ -253,7 +263,7 @@ export default function ContactForm() {
           <Reveal style="slide-up" className="w-full aspect-[16/9] rounded-3xl overflow-hidden border border-[var(--card-border)] shadow-lg relative">
             <iframe
               title="SK Studio Pune Map"
-              src="https://www.google.com/maps?q=SK+STUDIO+PUNE+Sakubai+Gawali+Gardan+Shriram+Colony+Bhosari+Maharashtra+411039&output=embed"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3781.5517749061946!2d73.86130047503949!3d18.594235782513728!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2c7261de80b6d%3A0xabaa143df02db540!2sSK%20STUDIO%20PUNE!5e0!3m2!1sen!2sin!4v1798607699405!5m2!1sen!2sin"
               width="100%"
               height="100%"
               style={{ border: 0 }}
@@ -302,6 +312,7 @@ export default function ContactForm() {
                           date: "",
                           slot: TIME_SLOTS[1],
                           price: 0,
+                          budget: "",
                           message: "",
                         });
                       }}
@@ -471,6 +482,26 @@ export default function ContactForm() {
                             ))}
                           </select>
                         </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="budget" className="text-xs uppercase tracking-wider text-neutral-600 font-mono font-semibold">
+                            Your Budget
+                          </label>
+                          <span className="text-[10px] font-mono uppercase text-neutral-500">
+                            Optional • Not Compulsory
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          name="budget"
+                          id="budget"
+                          value={formData.budget}
+                          onChange={handleInputChange}
+                          placeholder="e.g. ₹15,000 – ₹25,000 (Leave blank if undecided)"
+                          className="w-full bg-[var(--background)] border border-[var(--card-border)] rounded-xl py-2.5 px-4 focus:outline-none focus:border-[var(--accent)] text-[var(--foreground)] placeholder-neutral-400 font-sans text-sm transition-all"
+                        />
                       </div>
 
                       <div className="flex flex-col gap-1.5">

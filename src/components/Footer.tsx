@@ -116,8 +116,12 @@ export default function Footer() {
                   {content?.contact?.email || "skstudiopune@gmail.com"}
                 </a>
               </li>
+              <li data-edit-id="contact.address" className="leading-relaxed">
+                {content?.contact?.address ||
+                  "SK STUDIO PUNE, Ventila Park Colony, Ventila Building, Shop 1, Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Maharashtra 411031"}
+              </li>
               <li>
-                <a href="https://maps.app.goo.gl/BNVEcSovZRCPRdaj7" target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:underline">
+                <a href="https://maps.app.goo.gl/EQD3XCnd3bNyd8GG6" target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:underline">
                   Open Map Location
                 </a>
               </li>

@@ -502,7 +502,7 @@ export default function PaymentsView({
                   
                   <div className="text-xs text-slate-700 font-medium leading-normal flex flex-col gap-0.5 mt-0.5">
                     <p className="font-semibold text-slate-900">
-                      Address: Sakubai Gawali Gardan, Shriram Colony, Bhosari, Maharashtra - 411039, India
+                      Address: Ventila Park Colony, Ventila Building, Shop 1, Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Maharashtra - 411031, India
                     </p>
                     <p>
                       Phone: +91 93071 12119 • Email: skstudiopune@gmail.com

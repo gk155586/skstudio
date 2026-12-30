@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, CheckCircle2, Clock3, Sparkles, LogOut, Bell, MessageSquare,
-  Calendar, User, Camera, Plus, Phone, X
+  Calendar, User, Camera, Plus, Phone, X, MoreVertical
 } from "lucide-react";
 import ClientChatModal from "@/components/ClientChatModal";
 import { useContent } from "@/components/Providers";
@@ -46,6 +46,13 @@ export default function BookingsPage() {
   };
 
   const [activeTab, setActiveTabState] = useState<TabKey>("bookings");
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const closeMenus = () => setOpenMenuId(null);
+    window.addEventListener("click", closeMenus);
+    return () => window.removeEventListener("click", closeMenus);
+  }, []);
 
   const setActiveTab = (tab: TabKey) => {
     if (!VALID_USER_TABS.includes(tab)) return;
@@ -386,28 +393,57 @@ export default function BookingsPage() {
                         {booking.status}
                       </span>
 
-                      {/* Three dot menu */}
-                      <label className="event-wrapper">
-                        <input type="checkbox" className="event-wrapper-inp" defaultChecked={true} />
-                        <div className="bar">
-                          <span className="top bar-list"></span>
-                          <span className="middle bar-list"></span>
-                          <span className="bottom bar-list"></span>
-                        </div>
-                        <section className="menu-container">
-                          <div className="menu-list" onClick={() => setSelectedBooking(booking)}>View Details</div>
-                          <div className="menu-list" onClick={() => { setIsChatOpen(true); }}>Message Studio</div>
-                          {booking.status !== "cancelled" && booking.status !== "completed" && (
-                            <div
-                              style={{ color: "crimson" }}
-                              className="menu-list"
-                              onClick={() => handleCancelBooking(booking)}
+                      {/* Mobile-Friendly Three-Dot Action Menu */}
+                      <div className="relative" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenMenuId((prev) => (prev === booking.id ? null : booking.id))
+                          }
+                          aria-label="Booking Actions"
+                          aria-expanded={openMenuId === booking.id}
+                          className="w-9 h-9 rounded-full border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--accent)] text-[var(--foreground)] flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <MoreVertical size={16} />
+                        </button>
+
+                        {openMenuId === booking.id && (
+                          <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-2xl py-1.5 z-40">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setSelectedBooking(booking);
+                              }}
+                              className="w-full text-left px-4 py-2.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--accent)]/10 cursor-pointer"
                             >
-                              {cancellingId === booking.id ? "Cancelling..." : "Cancel Booking"}
-                            </div>
-                          )}
-                        </section>
-                      </label>
+                              View Details
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setIsChatOpen(true);
+                              }}
+                              className="w-full text-left px-4 py-2.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--accent)]/10 cursor-pointer"
+                            >
+                              Message Studio
+                            </button>
+                            {booking.status !== "cancelled" && booking.status !== "completed" && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  handleCancelBooking(booking);
+                                }}
+                                className="w-full text-left px-4 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                              >
+                                {cancellingId === booking.id ? "Cancelling..." : "Cancel Booking"}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

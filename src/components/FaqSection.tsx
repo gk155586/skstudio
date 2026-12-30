@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "Do I need to bring maternity gowns or baby props separately?",
-    a: "No! You get complimentary access to our curated closet of 35+ imported designer maternity gowns, floral crowns, toddler costumes, baskets, and bespoke thematic props right at our Bhosari, Pune studio.",
+    a: "No! You get complimentary access to our curated closet of 35+ imported designer maternity gowns, floral crowns, toddler costumes, baskets, and bespoke thematic props right at our Ganesh Nagar, Bopkhel, Pimpri-Chinchwad, Pune studio.",
   },
   {
     q: "When do we receive our edited photos and albums?",
@@ -23,7 +23,7 @@ const FAQS = [
     a: "Yes! Depending on your selected tier, we provide 50 to 1,000+ color-corrected original captures alongside master retouched high-resolution portraits.",
   },
   {
-    q: "Do you travel outside Bhosari / Pune for weddings or pre-weddings?",
+    q: "Do you travel outside Pimpri-Chinchwad / Pune for weddings or pre-weddings?",
     a: "Yes, our crew regularly shoots across PCMC, Pune, Lonavala, Mulshi, Mahabaleshwar, and destination wedding venues across Maharashtra and India.",
   },
   {

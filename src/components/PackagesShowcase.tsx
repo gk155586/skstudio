@@ -1,9 +1,22 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Check, Sparkles, Calculator, Clock, Camera, ArrowRight, Film, Plane } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Camera,
+  Check,
+  Sparkles,
+  Plus,
+  Clock,
+  ArrowRight,
+  Sliders,
+  MapPin,
+  ChevronDown,
+  Wallet,
+  MessageCircle,
+} from "lucide-react";
 import Reveal from "@/components/Reveal";
 import TextReveal from "@/components/TextReveal";
+import { useContent } from "@/components/Providers";
 
 export interface StudioPackage {
   id: string;
@@ -13,109 +26,105 @@ export interface StudioPackage {
   duration: string;
   editedPhotos: number;
   rawPhotos: number;
-  albums: number;
+  albums: string;
   drone?: boolean;
-  reels?: boolean;
+  reels?: number;
   cinematography?: boolean;
   deliveryTime: string;
   printOptions?: string;
+  faqs?: { q: string; a: string }[];
   isActive?: boolean;
 }
 
-const DEFAULT_PACKAGES: StudioPackage[] = [
-  {
-    id: "pkg-baby",
-    name: "Baby / Newborn Shoot Setup",
-    price: 14999,
-    offerPrice: 12999,
-    duration: "2 Hours",
-    editedPhotos: 15,
-    rawPhotos: 50,
-    albums: 1,
-    drone: false,
-    reels: false,
-    cinematography: false,
-    deliveryTime: "15 Days",
-    printOptions: "10x12 Photo Book",
-  },
-  {
-    id: "pkg-maternity",
-    name: "Maternity Portfolio Package",
-    price: 19999,
-    offerPrice: 17999,
-    duration: "3 Hours",
-    editedPhotos: 25,
-    rawPhotos: 100,
-    albums: 1,
-    drone: false,
-    reels: true,
-    cinematography: false,
-    deliveryTime: "15 Days",
-    printOptions: "Premium Layflat Album",
-  },
-  {
-    id: "pkg-prewedding",
-    name: "Pre-Wedding Shoot Backdrop",
-    price: 49999,
-    offerPrice: 44999,
-    duration: "6 Hours",
-    editedPhotos: 50,
-    rawPhotos: 300,
-    albums: 2,
-    drone: true,
-    reels: true,
-    cinematography: true,
-    deliveryTime: "30 Days",
-    printOptions: "Two 12x18 Coffee Table Books",
-  },
-  {
-    id: "pkg-wedding",
-    name: "Full Wedding Props & Shoot",
-    price: 99999,
-    offerPrice: 89999,
-    duration: "12 Hours (Multiple Sessions)",
-    editedPhotos: 100,
-    rawPhotos: 1000,
-    albums: 3,
-    drone: true,
-    reels: true,
-    cinematography: true,
-    deliveryTime: "45 Days",
-    printOptions: "Executive Wooden Bound Albums",
-  },
-];
-
-const SHOOT_OPTIONS = [
-  { id: "Newborn & Toddler Setup", label: "Baby / Newborn Shoot", base: 12999 },
-  { id: "Maternity Portfolio", label: "Maternity Portrait", base: 17999 },
-  { id: "Pre-Wedding Shoot", label: "Pre-Wedding Cinema", base: 44999 },
-  { id: "Wedding Segment", label: "Full Wedding Coverage", base: 89999 },
-  { id: "Corporate & Event Shoots", label: "Theme / Family Portrait", base: 14999 },
+const SHOOT_STYLES = [
+  { id: "maternity", label: "Maternity Shoot", sub: "Gowns & styling studio", base: 12000 },
+  { id: "newborn", label: "Newborn Suite", sub: "26°C certified baby studio", base: 10000 },
+  { id: "baby-indoor", label: "Baby Indoor / Cake", sub: "Props & themed sets", base: 8500 },
+  { id: "baby-outdoor", label: "Baby Outdoor Story", sub: "Golden hour garden shoot", base: 9500 },
+  { id: "prewedding", label: "Pre-Wedding Cinema", sub: "Editorial couple stills", base: 22000 },
+  { id: "wedding", label: "Wedding Full Story", sub: "Candid + traditional", base: 45000 },
+  { id: "family", label: "Family Portrait", sub: "Generational studio set", base: 7500 },
 ];
 
 const ADDONS = [
-  { id: "drone", label: "4K Aerial Drone Coverage", price: 4500 },
-  { id: "reel", label: "30s Instagram Cinematic Reel", price: 2500 },
-  { id: "stylist", label: "Makeup & Extra Gown Stylist", price: 3000 },
-  { id: "frame", label: "16x24 Handcrafted Wooden Frame", price: 3500 },
-  { id: "express", label: "48-Hr Express Preview Delivery", price: 2000 },
+  { id: "extra-hr", label: "2-Hr Extra Shoot Time", price: 3500 },
+  { id: "gowns", label: "Luxury Gown Closet Access", price: 2500 },
+  { id: "drone", label: "4K Cinematic Drone Reel", price: 5000 },
+  { id: "album", label: "Layflat Wooden Album", price: 4500 },
+  { id: "frame", label: "Velvet Framed Wall Portrait", price: 2800 },
 ];
 
-function mapPackageToService(name: string): string {
-  const lower = name.toLowerCase();
-  if (lower.includes("pre-wedding") || lower.includes("pre wedding")) return "Pre-Wedding Shoot";
-  if (lower.includes("wedding")) return "Wedding Segment";
-  if (lower.includes("maternity")) return "Maternity Portfolio";
-  if (lower.includes("baby") || lower.includes("newborn")) return "Newborn & Toddler Setup";
-  return "Corporate & Event Shoots";
-}
+const BUDGET_PRESETS = [
+  { id: "", label: "Skip (Decide Later)" },
+  { id: "Under ₹15,000", label: "Under ₹15,000" },
+  { id: "₹15,000 – ₹25,000", label: "₹15k – ₹25k" },
+  { id: "₹25,000 – ₹50,000", label: "₹25k – ₹50k" },
+  { id: "₹50,000+", label: "₹50,000+" },
+];
 
-export default function PackagesShowcase({ initialPackages }: { initialPackages?: StudioPackage[] }) {
-  const packages = initialPackages && initialPackages.length > 0 ? initialPackages : DEFAULT_PACKAGES;
+export default function PackagesShowcase({
+  initialPackages,
+}: {
+  initialPackages?: StudioPackage[];
+}) {
+  const { realtimeTick } = useContent();
+  const [packages, setPackages] = useState<StudioPackage[]>(initialPackages || []);
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
 
-  const [selectedShoot, setSelectedShoot] = useState(SHOOT_OPTIONS[1].id);
-  const [locationMode, setLocationMode] = useState<"studio" | "outdoor" | "destination">("studio");
-  const [selectedAddons, setSelectedAddons] = useState<string[]>(["reel"]);
+  // Clean Custom Photoshoot Planner State
+  const [shootStyleId, setShootStyleId] = useState<string>("maternity");
+  const [locationType, setLocationType] = useState<"indoor" | "outdoor">("indoor");
+  const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
+  const [selectedBudgetPreset, setSelectedBudgetPreset] = useState<string>("");
+  const [customBudget, setCustomBudget] = useState<string>("");
+
+  // Sync live package changes from Admin panel in real time
+  useEffect(() => {
+    let active = true;
+    const syncPackages = async () => {
+      try {
+        const res = await fetch(`/api/public/packages?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (active && data?.success && Array.isArray(data.packages)) {
+          setPackages(data.packages);
+        }
+      } catch {}
+    };
+
+    if (!initialPackages || initialPackages.length === 0 || realtimeTick > 0) {
+      syncPackages();
+    }
+    return () => {
+      active = false;
+    };
+  }, [realtimeTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activePackages = useMemo(
+    () => (packages || []).filter((p) => p.isActive !== false),
+    [packages]
+  );
+
+  const selectedStyle =
+    SHOOT_STYLES.find((s) => s.id === shootStyleId) || SHOOT_STYLES[0];
+
+  const locationExtra = locationType === "outdoor" ? 4500 : 0;
+
+  const addonsTotal = useMemo(
+    () =>
+      selectedAddons.reduce((sum, id) => {
+        const addon = ADDONS.find((a) => a.id === id);
+        return sum + (addon?.price || 0);
+      }, 0),
+    [selectedAddons]
+  );
+
+  const estimatedTotal = selectedStyle.base + locationExtra + addonsTotal;
+
+  const displayBudget = customBudget.trim()
+    ? customBudget.trim().startsWith("₹")
+      ? customBudget.trim()
+      : `₹${customBudget.trim()}`
+    : selectedBudgetPreset;
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -123,34 +132,21 @@ export default function PackagesShowcase({ initialPackages }: { initialPackages?
     );
   };
 
-  const quoteSummary = useMemo(() => {
-    const shootObj = SHOOT_OPTIONS.find((s) => s.id === selectedShoot) || SHOOT_OPTIONS[0];
-    const locationCost = locationMode === "outdoor" ? 3000 : locationMode === "destination" ? 9500 : 0;
-    const addonsCost = ADDONS.reduce(
-      (sum, addon) => (selectedAddons.includes(addon.id) ? sum + addon.price : sum),
-      0
-    );
-    const total = shootObj.base + locationCost + addonsCost;
-    const addonLabels = ADDONS.filter((a) => selectedAddons.includes(a.id)).map((a) => a.label);
-
-    return {
-      shootLabel: shootObj.label,
-      total,
-      locationText:
-        locationMode === "studio"
-          ? "Indoor AC Studio (Bhosari, Pune)"
-          : locationMode === "outdoor"
-          ? "Pune Scenic Outdoor"
-          : "Outstation / Lonavala / Mulshi",
-      addonLabels,
-    };
-  }, [selectedShoot, locationMode, selectedAddons]);
-
-  const triggerPrefillBooking = (service: string, message: string, price?: number) => {
+  const handleBookPackage = (
+    pkgName: string,
+    price: number,
+    details: string,
+    budgetText?: string
+  ) => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("sk:prefill-booking", {
-          detail: { service, message, price: price || 0 },
+          detail: {
+            service: pkgName,
+            price,
+            details,
+            budget: budgetText || "",
+          },
         })
       );
       const contactEl = document.getElementById("contact");
@@ -160,133 +156,210 @@ export default function PackagesShowcase({ initialPackages }: { initialPackages?
     }
   };
 
+  const addonNames = selectedAddons
+    .map((id) => ADDONS.find((a) => a.id === id)?.label)
+    .filter(Boolean);
+
+  const locationSummary =
+    locationType === "indoor"
+      ? "Indoor AC Studio (Ganesh Nagar, Bopkhel, Pimpri-Chinchwad)"
+      : "Outdoor Destination (Pune / Resort / Scenic Spot)";
+
+  const customPlanDetails = `Custom Plan: ${selectedStyle.label} | Location: ${locationSummary} | Add-ons: ${
+    addonNames.length > 0 ? addonNames.join(", ") : "Standard Studio Deliverables"
+  }${displayBudget ? ` | Client Budget: ${displayBudget}` : ""}`;
+
+  const whatsappUrl = `https://wa.me/919307112119?text=${encodeURIComponent(
+    `Hi SK Studio Pune! I built a custom photoshoot plan:\n• Shoot: ${
+      selectedStyle.label
+    }\n• Location: ${locationSummary}\n• Add-ons: ${
+      addonNames.length ? addonNames.join(", ") : "None"
+    }\n• Estimated Quote: ₹${estimatedTotal.toLocaleString("en-IN")}${
+      displayBudget ? `\n• My Target Budget: ${displayBudget}` : ""
+    }`
+  )}`;
+
   return (
     <section
       id="packages"
-      className="py-14 md:py-20 px-4 md:px-12 bg-[var(--background)] border-t border-[var(--card-border)] relative overflow-hidden"
+      className="py-16 md:py-24 px-4 md:px-12 bg-[var(--background)] relative overflow-hidden border-t border-[var(--card-border)]"
     >
-      <div className="max-w-6xl mx-auto flex flex-col gap-12">
-        {/* Section Heading */}
-        <div className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-mono tracking-[0.28em] text-[var(--accent)] uppercase font-bold mb-2">
-            <Sparkles size={13} /> Transparent Studio Collections
-          </span>
-          <TextReveal
-            text="Curated Photoshoot Packages"
-            style="mask"
-            className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display tracking-tight text-[var(--foreground)]"
-          />
-          <p className="text-neutral-600 max-w-xl mt-2.5 text-xs sm:text-sm font-light leading-relaxed">
-            Every package includes full-frame 8K equipment, master color grading, and private digital delivery. Build a custom quote below or select a signature tier.
-          </p>
+      <div className="max-w-7xl mx-auto">
+        {/* SECTION HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <Reveal style="fade">
+              <span className="text-[10px] font-mono tracking-[0.25em] text-[var(--accent)] uppercase font-bold flex items-center gap-2">
+                <Sparkles size={13} /> Transparent Studio Pricing
+              </span>
+            </Reveal>
+            <h2 className="mt-2 text-3xl sm:text-5xl font-extrabold tracking-tight font-display text-[var(--foreground)]">
+              <TextReveal text="Curated Photoshoot Packages." />
+            </h2>
+          </div>
+          <Reveal style="fade" delayMs={100}>
+            <p className="text-sm text-neutral-600 max-w-md font-light leading-relaxed">
+              Every session includes complimentary consultation, curated wardrobe styling, color-calibrated previews, and zero hidden charges.
+            </p>
+          </Reveal>
         </div>
 
-        {/* 4 Package Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {packages.map((pkg, idx) => {
-            const effectivePrice = pkg.offerPrice || pkg.price;
-            const hasDiscount = Boolean(pkg.offerPrice && pkg.offerPrice < pkg.price);
-            const saveAmount = hasDiscount ? pkg.price - (pkg.offerPrice || pkg.price) : 0;
-            const isPopular = pkg.id === "pkg-maternity" || idx === 1;
+        {/* DYNAMIC ADMIN-MANAGED PACKAGES GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {activePackages.map((pkg, idx) => {
+            const hasDiscount =
+              typeof pkg.offerPrice === "number" &&
+              pkg.offerPrice > 0 &&
+              pkg.offerPrice < pkg.price;
+            const effectivePrice = hasDiscount ? pkg.offerPrice! : pkg.price;
+            const isPopular = idx === 1 || /maternity|signature|deluxe/i.test(pkg.name);
 
             return (
-              <Reveal key={pkg.id} style="slide-up" delayMs={idx * 70} className="flex">
+              <Reveal key={pkg.id} style="slide-up" delayMs={idx * 70}>
                 <div
-                  className={`relative w-full rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 shadow-lg border ${
+                  className={`relative h-full flex flex-col justify-between p-6 rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 shadow-sm hover:shadow-2xl ${
                     isPopular
-                      ? "bg-[#0e0e11] text-white border-[#d1b06c]/60 shadow-[0_20px_50px_rgba(176,141,75,0.16)]"
-                      : "bg-[var(--card-bg)] text-[var(--foreground)] border-[var(--card-border)] hover:border-[var(--accent)]/60"
+                      ? "bg-[#12110f] text-white border-[#d1b06c]/60 shadow-[0_20px_50px_rgba(209,176,108,0.12)]"
+                      : "bg-[var(--card-bg)] text-[var(--foreground)] border-[var(--card-border)]"
                   }`}
                 >
                   {isPopular && (
-                    <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-[#d1b06c] text-black text-[9px] font-mono font-extrabold uppercase tracking-widest shadow-md">
-                      Client Favorite
+                    <span className="absolute -top-3 right-6 px-3 py-1 rounded-full bg-[#d1b06c] text-black font-extrabold text-[10px] tracking-widest uppercase shadow-md">
+                      Most Popular
                     </span>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span
-                        className={`text-[10px] font-mono uppercase tracking-widest font-bold px-2.5 py-1 rounded-lg ${
-                          isPopular
-                            ? "bg-white/10 text-[#d1b06c]"
-                            : "bg-[var(--accent)]/10 text-[var(--accent)]"
+                        className={`text-[10px] font-mono uppercase tracking-[0.2em] font-semibold ${
+                          isPopular ? "text-[#d1b06c]" : "text-neutral-500"
                         }`}
                       >
-                        <Clock size={10} className="inline mr-1" />
-                        {pkg.duration}
+                        Studio Tier 0{idx + 1}
                       </span>
-                      {hasDiscount && (
-                        <span className="text-[10px] font-mono font-bold text-emerald-500">
-                          Save ₹{saveAmount.toLocaleString("en-IN")}
-                        </span>
-                      )}
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-0.5 rounded-full ${
+                          isPopular
+                            ? "bg-white/10 text-neutral-200"
+                            : "bg-black/5 text-neutral-600"
+                        }`}
+                      >
+                        <Clock size={11} /> {pkg.duration}
+                      </span>
                     </div>
 
-                    <h3 className="text-lg font-extrabold font-display leading-snug">
+                    <h3 className="text-xl font-extrabold font-display leading-snug mb-3">
                       {pkg.name}
                     </h3>
 
-                    <div className="mt-4 pb-4 border-b border-current/10 flex items-baseline gap-2.5">
-                      <span className="text-3xl font-black font-display text-[var(--accent)]">
+                    <div className="flex items-baseline gap-2.5 mb-5">
+                      <span className="text-3xl font-black font-mono text-[#d1b06c]">
                         ₹{effectivePrice.toLocaleString("en-IN")}
                       </span>
                       {hasDiscount && (
-                        <span className="text-xs font-mono line-through opacity-50">
+                        <span className="text-sm font-mono line-through opacity-55">
                           ₹{pkg.price.toLocaleString("en-IN")}
                         </span>
                       )}
                     </div>
 
-                    <ul className="mt-4 flex flex-col gap-2.5 text-xs">
-                      <li className="flex items-center gap-2">
-                        <Check size={14} className="text-[var(--accent)] shrink-0" />
-                        <span>{pkg.editedPhotos} Retouched Master Photos</span>
+                    <ul className="flex flex-col gap-2.5 text-xs mb-6">
+                      <li className="flex items-start gap-2">
+                        <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                        <span>
+                          <strong>{pkg.editedPhotos}</strong> Master Retouched Portraits
+                        </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check size={14} className="text-[var(--accent)] shrink-0" />
-                        <span>{pkg.rawPhotos}+ All Original Photos</span>
+                      <li className="flex items-start gap-2">
+                        <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                        <span>
+                          <strong>{pkg.rawPhotos}+</strong> Color-Corrected All Captures
+                        </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check size={14} className="text-[var(--accent)] shrink-0" />
-                        <span>{pkg.printOptions || `${pkg.albums} Layflat Album`}</span>
+                      <li className="flex items-start gap-2">
+                        <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                        <span>{pkg.albums}</span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check size={14} className="text-[var(--accent)] shrink-0" />
-                        <span>Delivery in {pkg.deliveryTime}</span>
-                      </li>
-                      {pkg.reels && (
-                        <li className="flex items-center gap-2">
-                          <Film size={14} className="text-[var(--accent)] shrink-0" />
-                          <span>Instagram Reels & Cuts Included</span>
+                      {(pkg.reels ?? 0) > 0 && (
+                        <li className="flex items-start gap-2">
+                          <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                          <span>
+                            {pkg.reels} Instagram Cinematic Reel{(pkg.reels ?? 0) > 1 ? "s" : ""}
+                          </span>
                         </li>
                       )}
                       {pkg.drone && (
-                        <li className="flex items-center gap-2">
-                          <Plane size={14} className="text-[var(--accent)] shrink-0" />
-                          <span>Aerial 4K Drone Coverage</span>
+                        <li className="flex items-start gap-2">
+                          <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                          <span>4K Aerial Drone Coverage</span>
                         </li>
                       )}
+                      <li className="flex items-start gap-2">
+                        <Check size={14} className="text-[#d1b06c] shrink-0 mt-0.5" />
+                        <span>Delivery: {pkg.deliveryTime}</span>
+                      </li>
                     </ul>
+
+                    {Array.isArray(pkg.faqs) && pkg.faqs.length > 0 && (
+                      <div
+                        className={`pt-3 mb-5 border-t ${
+                          isPopular ? "border-white/10" : "border-[var(--card-border)]"
+                        }`}
+                      >
+                        {pkg.faqs.slice(0, 2).map((faq, fIdx) => {
+                          const fKey = `${pkg.id}-${fIdx}`;
+                          const isOpen = openFaq === fKey;
+                          return (
+                            <button
+                              key={fKey}
+                              type="button"
+                              onClick={() => setOpenFaq(isOpen ? null : fKey)}
+                              className="w-full text-left py-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                                <span>{faq.q}</span>
+                                <ChevronDown
+                                  size={13}
+                                  className={`shrink-0 transition-transform ${
+                                    isOpen ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </div>
+                              {isOpen && (
+                                <p
+                                  className={`text-[11px] mt-1 leading-relaxed ${
+                                    isPopular ? "text-neutral-300" : "text-neutral-500"
+                                  }`}
+                                >
+                                  {faq.a}
+                                </p>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <button
                     type="button"
                     onClick={() =>
-                      triggerPrefillBooking(
-                        mapPackageToService(pkg.name),
-                        `Interested in ${pkg.name} (₹${effectivePrice.toLocaleString("en-IN")} - ${pkg.duration}).`,
-                        effectivePrice
+                      handleBookPackage(
+                        pkg.name,
+                        effectivePrice,
+                        `Selected Package: ${pkg.name} (₹${effectivePrice.toLocaleString(
+                          "en-IN"
+                        )} • ${pkg.duration})`
                       )
                     }
-                    className={`mt-6 w-full py-3 rounded-2xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+                    className={`w-full py-3.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer ${
                       isPopular
-                        ? "bg-[#d1b06c] hover:bg-[#e5c483] text-black shadow-lg"
-                        : "bg-[var(--background)] border border-[var(--card-border)] hover:bg-[var(--accent)] hover:text-black hover:border-[var(--accent)] text-[var(--foreground)]"
+                        ? "bg-[#d1b06c] text-black hover:bg-[#dec182]"
+                        : "bg-[var(--foreground)] text-[var(--background)] hover:opacity-90"
                     }`}
                   >
-                    <span>Book Package</span>
-                    <ArrowRight size={14} />
+                    <Camera size={14} /> Select Package
                   </button>
                 </div>
               </Reveal>
@@ -294,82 +367,121 @@ export default function PackagesShowcase({ initialPackages }: { initialPackages?
           })}
         </div>
 
-        {/* Interactive Custom Photoshoot Quote Calculator */}
-        <Reveal style="slide-up">
-          <div className="rounded-3xl bg-[#0c0c0f] text-white border border-white/15 p-6 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden">
-            <div className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#d1b06c]/15 blur-[100px] pointer-events-none" />
+        {/* REBUILT SIMPLE & CLEAN CUSTOM PHOTOSHOOT PLANNER WITH OPTIONAL BUDGET */}
+        <Reveal style="slide-up" delayMs={120}>
+          <div
+            id="quote-estimator"
+            className="mt-14 rounded-[2rem] border border-[var(--card-border)] bg-[var(--card-bg)] shadow-xl overflow-hidden"
+          >
+            {/* Top Strip */}
+            <div className="px-6 sm:px-9 py-6 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#d1b06c]/10 via-transparent to-transparent">
+              <div>
+                <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-[var(--accent)] font-bold">
+                  <Sliders size={13} /> Custom Session Builder
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--foreground)] mt-1">
+                  Build Your Custom Photoshoot Plan
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+                  Pick your shoot style, location preference, optional add-ons, and share your budget if you have one.
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 text-xs font-semibold">
+                Instant Studio Quote
+              </div>
+            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-              <div className="lg:col-span-7 flex flex-col gap-6">
+            <div className="p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* LEFT CONTROLS (7 cols) */}
+              <div className="lg:col-span-7 flex flex-col gap-7">
+                {/* Step 1: Shoot Style */}
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.25em] text-[#d1b06c] font-bold">
-                    <Calculator size={13} /> Instant Shoot Estimator
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display mt-1">
-                    Build Your Custom Photoshoot Plan
-                  </h3>
-                  <p className="text-xs text-white/65 mt-1">
-                    Pick your shoot style, location preference, and optional add-ons to see an instant estimate.
-                  </p>
-                </div>
-
-                {/* Shoot Category Selector */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-white/50">
-                    1. Select Shoot Type
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {SHOOT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSelectedShoot(opt.id)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          selectedShoot === opt.id
-                            ? "bg-[#d1b06c] text-black shadow-md"
-                            : "bg-white/5 text-white/75 border border-white/10 hover:border-[#d1b06c]/50"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 font-bold mb-3">
+                    1. Choose Shoot Style
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {SHOOT_STYLES.map((style) => {
+                      const active = shootStyleId === style.id;
+                      return (
+                        <button
+                          key={style.id}
+                          type="button"
+                          onClick={() => setShootStyleId(style.id)}
+                          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                            active
+                              ? "border-[#d1b06c] bg-[#d1b06c]/12 shadow-sm ring-1 ring-[#d1b06c]/40"
+                              : "border-[var(--card-border)] bg-[var(--background)] hover:border-neutral-400"
+                          }`}
+                        >
+                          <div className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                            {style.label}
+                          </div>
+                          <div className="text-[10px] text-neutral-500 mt-0.5 line-clamp-1">
+                            {style.sub}
+                          </div>
+                          <div className="text-xs font-mono font-bold text-[#b08d4b] mt-1.5">
+                            ₹{style.base.toLocaleString("en-IN")}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Location Selector */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-white/50">
-                    2. Shoot Environment
-                  </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { id: "studio", label: "Indoor AC Studio", extra: "Included" },
-                      { id: "outdoor", label: "Pune Outdoor", extra: "+₹3,000" },
-                      { id: "destination", label: "Lonavala / Mulshi", extra: "+₹9,500" },
-                    ].map((loc) => (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        onClick={() => setLocationMode(loc.id as any)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          locationMode === loc.id
-                            ? "bg-[#d1b06c]/15 border-[#d1b06c] text-white"
-                            : "bg-white/[0.04] border-white/10 text-white/70 hover:border-white/25"
-                        }`}
-                      >
-                        <div className="text-[11px] font-bold">{loc.label}</div>
-                        <div className="text-[10px] font-mono text-[#d1b06c] mt-0.5">{loc.extra}</div>
-                      </button>
-                    ))}
+                {/* Step 2: Location Preference */}
+                <div>
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 font-bold mb-3">
+                    2. Location Preference
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setLocationType("indoor")}
+                      className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
+                        locationType === "indoor"
+                          ? "border-[#d1b06c] bg-[#d1b06c]/12 ring-1 ring-[#d1b06c]/40"
+                          : "border-[var(--card-border)] bg-[var(--background)] hover:border-neutral-400"
+                      }`}
+                    >
+                      <MapPin size={17} className="text-[#b08d4b] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                          Indoor AC Studio
+                        </div>
+                        <div className="text-[11px] text-neutral-500 mt-0.5">
+                          Ganesh Nagar, Bopkhel, Pimpri-Chinchwad • Included
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setLocationType("outdoor")}
+                      className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
+                        locationType === "outdoor"
+                          ? "border-[#d1b06c] bg-[#d1b06c]/12 ring-1 ring-[#d1b06c]/40"
+                          : "border-[var(--card-border)] bg-[var(--background)] hover:border-neutral-400"
+                      }`}
+                    >
+                      <MapPin size={17} className="text-[#b08d4b] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                          Outdoor Destination (+₹4,500)
+                        </div>
+                        <div className="text-[11px] text-neutral-500 mt-0.5">
+                          Pune Parks, Lakes, Heritage Forts &amp; Lonavala
+                        </div>
+                      </div>
+                    </button>
                   </div>
                 </div>
 
-                {/* Add-ons Checkboxes */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-white/50">
-                    3. Optional Luxury Add-ons
-                  </span>
-                  <div className="flex flex-wrap gap-2">
+                {/* Step 3: Optional Add-Ons */}
+                <div>
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 font-bold mb-3">
+                    3. Optional Add-Ons
+                  </label>
+                  <div className="flex flex-wrap gap-2.5">
                     {ADDONS.map((addon) => {
                       const active = selectedAddons.includes(addon.id);
                       return (
@@ -377,81 +489,146 @@ export default function PackagesShowcase({ initialPackages }: { initialPackages?
                           key={addon.id}
                           type="button"
                           onClick={() => toggleAddon(addon.id)}
-                          className={`px-3 py-2 rounded-xl border text-[11px] font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                          className={`px-3.5 py-2 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                             active
-                              ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
-                              : "bg-white/[0.04] border-white/10 text-white/70 hover:border-white/25"
+                              ? "bg-[#12110f] text-white border-[#d1b06c]"
+                              : "bg-[var(--background)] text-[var(--foreground)] border-[var(--card-border)] hover:border-neutral-400"
                           }`}
                         >
-                          <span
-                            className={`w-3.5 h-3.5 rounded flex items-center justify-center border ${
-                              active ? "bg-emerald-400 border-emerald-400 text-black" : "border-white/30"
-                            }`}
-                          >
-                            {active && <Check size={10} strokeWidth={3} />}
-                          </span>
+                          {active ? <Check size={13} className="text-[#d1b06c]" /> : <Plus size={13} />}
                           <span>{addon.label}</span>
-                          <span className="font-mono text-[10px] opacity-80">+₹{addon.price.toLocaleString("en-IN")}</span>
+                          <span className="font-mono text-[11px] text-[#b08d4b]">
+                            +₹{addon.price.toLocaleString("en-IN")}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
+
+                {/* Step 4: Budget Option (Optional / Not Compulsory) */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-[var(--background)] border border-[var(--card-border)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <label className="text-[11px] font-mono uppercase tracking-wider text-[var(--foreground)] font-bold flex items-center gap-1.5">
+                      <Wallet size={14} className="text-[#b08d4b]" />
+                      4. What Is Your Comfort Budget?
+                    </label>
+                    <span className="px-2.5 py-0.5 rounded-full bg-neutral-500/10 text-neutral-600 text-[10px] font-mono uppercase">
+                      Optional • Not Compulsory
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {BUDGET_PRESETS.map((preset) => {
+                      const isSelected = !customBudget.trim() && selectedBudgetPreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id || "skip"}
+                          type="button"
+                          onClick={() => {
+                            setCustomBudget("");
+                            setSelectedBudgetPreset(preset.id);
+                          }}
+                          className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-all cursor-pointer ${
+                            isSelected
+                              ? "border-[#d1b06c] bg-[#d1b06c]/15 text-[var(--foreground)] font-bold"
+                              : "border-[var(--card-border)] text-neutral-600 hover:border-neutral-400"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-neutral-500">
+                      ₹
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={customBudget}
+                      onChange={(e) => setCustomBudget(e.target.value)}
+                      placeholder="Or type any exact budget amount (optional, leave blank to skip)"
+                      className="w-full pl-8 pr-4 py-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] text-xs sm:text-sm text-[var(--foreground)] focus:border-[#d1b06c] focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
               </div>
 
-              {/* Right Live Estimate Card */}
-              <div className="lg:col-span-5 bg-white/[0.05] border border-white/15 rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 backdrop-blur-md">
-                <div>
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-white/60">
-                      Estimated Studio Total
+              {/* RIGHT LIVE ESTIMATE SUMMARY CARD (5 cols) */}
+              <div className="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl bg-[#12110f] text-white p-6 sm:p-8 border border-[#d1b06c]/35 shadow-2xl flex flex-col gap-5">
+                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#d1b06c] block">
+                      Instant Estimate
                     </span>
-                    <Camera size={16} className="text-[#d1b06c]" />
+                    <div className="text-4xl sm:text-5xl font-black font-mono text-white mt-1">
+                      ₹{estimatedTotal.toLocaleString("en-IN")}
+                    </div>
                   </div>
-
-                  <div className="my-4">
-                    <div className="text-4xl sm:text-5xl font-black font-display text-[#d1b06c]">
-                      ₹{quoteSummary.total.toLocaleString("en-IN")}
-                    </div>
-                    <p className="text-[11px] text-white/60 mt-1">
-                      Includes camera team, studio lighting & color grading
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-2 text-xs text-white/80 bg-black/30 rounded-2xl p-4 border border-white/10">
-                    <div className="flex justify-between gap-2">
-                      <span className="text-white/50">Shoot:</span>
-                      <span className="font-bold text-right">{quoteSummary.shootLabel}</span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-white/50">Setting:</span>
-                      <span className="font-semibold text-right">{quoteSummary.locationText}</span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-white/50">Add-ons:</span>
-                      <span className="font-semibold text-right">
-                        {quoteSummary.addonLabels.length > 0 ? `${quoteSummary.addonLabels.length} Selected` : "Base Package"}
-                      </span>
-                    </div>
+                  <div className="w-12 h-12 rounded-2xl bg-[#d1b06c]/15 border border-[#d1b06c]/30 flex items-center justify-center text-[#d1b06c]">
+                    <Camera size={22} />
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerPrefillBooking(
-                      selectedShoot,
-                      `Custom Estimate: ${quoteSummary.shootLabel} | ${quoteSummary.locationText} | Add-ons: ${
-                        quoteSummary.addonLabels.length > 0 ? quoteSummary.addonLabels.join(", ") : "None"
-                      } | Est: ₹${quoteSummary.total.toLocaleString("en-IN")}`,
-                      quoteSummary.total
-                    )
-                  }
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[#d1b06c] hover:bg-[#e5c483] text-black font-extrabold text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer active:scale-95"
-                >
-                  <span>Reserve With This Estimate</span>
-                  <ArrowRight size={15} />
-                </button>
+                {/* Clean Summary Breakdown */}
+                <div className="flex flex-col gap-2.5 text-xs border-b border-white/10 pb-5">
+                  <div className="flex items-center justify-between text-neutral-300">
+                    <span>Shoot Style</span>
+                    <span className="font-semibold text-white">{selectedStyle.label}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-neutral-300">
+                    <span>Location</span>
+                    <span className="font-semibold text-white">
+                      {locationType === "indoor" ? "Indoor AC Studio" : "Outdoor (+₹4,500)"}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 text-neutral-300">
+                    <span className="shrink-0">Add-Ons</span>
+                    <span className="font-semibold text-white text-right">
+                      {addonNames.length > 0 ? addonNames.join(", ") : "Standard Package"}
+                    </span>
+                  </div>
+                  {displayBudget && (
+                    <div className="flex items-center justify-between text-[#d1b06c] pt-1">
+                      <span>Your Comfort Budget</span>
+                      <span className="font-mono font-bold">{displayBudget}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleBookPackage(
+                        `Custom ${selectedStyle.label}`,
+                        estimatedTotal,
+                        customPlanDetails,
+                        displayBudget
+                      )
+                    }
+                    className="w-full py-4 rounded-2xl bg-[#d1b06c] hover:bg-[#dec182] text-black font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shadow-lg"
+                  >
+                    Book This Custom Plan <ArrowRight size={15} />
+                  </button>
+
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full py-3.5 rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageCircle size={15} className="text-emerald-400" />
+                    Send Plan on WhatsApp
+                  </a>
+                </div>
+
+                <p className="text-[11px] text-neutral-400 leading-relaxed text-center">
+                  No upfront payment required. We tailor deliverables around your vision and comfort budget.
+                </p>
               </div>
             </div>
           </div>

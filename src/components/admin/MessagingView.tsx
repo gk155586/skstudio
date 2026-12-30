@@ -202,7 +202,7 @@ export default function MessagingView({
     } else if (tpl === "payment") {
       text = `Dear ${clientName}, this is a gentle reminder regarding your photoshoot invoice balance.`;
     } else if (tpl === "remind") {
-      text = `Hello ${clientName}, your photography session is scheduled for tomorrow at SK Photo Studio Pune, Bhosari.`;
+      text = `Hello ${clientName}, your photography session is scheduled for tomorrow at SK Photo Studio Pune (Ganesh Nagar, Bopkhel, Pimpri-Chinchwad).`;
     } else if (tpl === "feedback") {
       text = `Hi ${clientName}, we hope you loved your photos! Please drop a quick rating on our Google review page.`;
     }

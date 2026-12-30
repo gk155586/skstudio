@@ -31,7 +31,7 @@ export default function Services() {
     { src: "/img/gallery/baby-outdoor/SK_08533_copy.jpg", label: "Outdoor Themes", href: "/services/baby-outdoor" },
     { src: "/img/gallery/baby-outdoor/1/SKO03363.JPG", label: "Golden Hour Baby", href: "/services/baby-outdoor" },
     { src: "/img/gallery/baby-outdoor/3/SK_09073.JPG", label: "Kids Playful", href: "/services/baby-outdoor" },
-    { src: "/img/gallery/baby-indoor/SK_06851.JPG", label: "Studio Baby Set", href: "/services/baby-indoor" },
+    { src: "/img/gallery/baby-indoor/SK_01535_copy.jpg", label: "Kids Collection", href: "/services/baby-indoor" },
     { src: "/img/gallery/baby-outdoor/SK_00527.jpg", label: "Garden Shoot", href: "/services/baby-outdoor" },
     { src: "/img/gallery/baby-outdoor/SK_08550.jpg", label: "Sibling Joy", href: "/services/baby-outdoor" },
     { src: "/img/gallery/family-photoshoot/SK_00587_copy.jpg", label: "Family Moments", href: "/portfolio/family" },
@@ -220,7 +220,7 @@ export default function Services() {
           <div className="flex flex-row w-full h-[380px] gap-6 mt-16">
             <Reveal style="slide-up" className="w-[50%] h-full">
               {renderTileLink(
-                getTile(10, undefined, "Kids Collection", "/services/baby-indoor"),
+                getTile(10, "/img/gallery/baby-indoor/SK_01535_copy.jpg", "Kids Collection", "/services/baby-indoor"),
                 "Signature Kids Frame",
                 "50vw",
                 "object-cover object-top",

@@ -48,6 +48,8 @@ function GalleryImageCard({ idx, url, title, openLightbox }: GalleryImageCardPro
       type="button"
       className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-neutral-900 border border-[var(--card-border)] shadow-sm group cursor-pointer active:scale-[0.98] transition-all duration-200 hover:border-[var(--accent)]/60 hover:shadow-xl select-none text-left"
       onClick={() => openLightbox(idx)}
+      onMouseEnter={() => prewarmLightboxUrl(url, 1280)}
+      onTouchStart={() => prewarmLightboxUrl(url, 1280)}
     >
       <StudioImage
         src={url}
@@ -86,6 +88,13 @@ function ShootAlbumCard({
       type="button"
       className="relative flex flex-col w-full rounded-2xl overflow-hidden bg-[var(--card-bg)] border border-[var(--card-border)] shadow-md group cursor-pointer active:scale-[0.98] transition-all duration-300 hover:shadow-xl hover:border-[var(--accent)] select-none text-left"
       onClick={() => openAlbumLightbox(album, 0)}
+      onMouseEnter={() => {
+        prewarmLightboxUrl(album.images?.[0] || album.coverImage, 1280);
+        if (album.images?.[1]) prewarmLightboxUrl(album.images[1], 1280);
+      }}
+      onTouchStart={() => {
+        prewarmLightboxUrl(album.images?.[0] || album.coverImage, 1280);
+      }}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
         <StudioImage
@@ -118,6 +127,26 @@ function ShootAlbumCard({
       </div>
     </button>
   );
+}
+
+function toFastLightboxSrc(url?: string, width = 1280): string {
+  if (!url) return "";
+  if (url.startsWith("/images/") || url.startsWith("/img/")) {
+    return `/api/img?src=${encodeURIComponent(url)}&w=${width}&q=82`;
+  }
+  if (url.startsWith("/api/admin/gallery/file")) {
+    return url.includes("w=") ? url : `${url}${url.includes("?") ? "&" : "?"}w=${width}`;
+  }
+  return url;
+}
+
+function prewarmLightboxUrl(url?: string, width = 1280) {
+  if (typeof window === "undefined" || !url) return;
+  const fast = toFastLightboxSrc(url, width);
+  if (!fast) return;
+  const img = new window.Image();
+  img.decoding = "async";
+  img.src = fast;
 }
 
 export default function CategoryGalleryView({
@@ -217,16 +246,15 @@ export default function CategoryGalleryView({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Preload adjacent lightbox images for zero-wait slide transitions
+  // Preload adjacent optimized WebP lightbox images for zero-wait slide transitions
   useEffect(() => {
     if (lightboxIndex === null || activeAlbumImages.length <= 1) return;
-    const nextUrl = activeAlbumImages[(lightboxIndex + 1) % activeAlbumImages.length];
-    const prevUrl = activeAlbumImages[(lightboxIndex - 1 + activeAlbumImages.length) % activeAlbumImages.length];
-    [nextUrl, prevUrl].forEach((url) => {
-      if (url && typeof window !== "undefined") {
-        const img = new window.Image();
-        img.src = url;
-      }
+    const len = activeAlbumImages.length;
+    const nextUrl = activeAlbumImages[(lightboxIndex + 1) % len];
+    const next2Url = activeAlbumImages[(lightboxIndex + 2) % len];
+    const prevUrl = activeAlbumImages[(lightboxIndex - 1 + len) % len];
+    [nextUrl, prevUrl, next2Url].forEach((url) => {
+      prewarmLightboxUrl(url, 1280);
     });
   }, [lightboxIndex, activeAlbumImages]);
 
@@ -243,10 +271,11 @@ export default function CategoryGalleryView({
     } catch {}
   };
 
-  const lbSrc =
+  const rawLbSrc =
     lightboxIndex !== null && activeAlbumImages.length > 0
       ? activeAlbumImages[lightboxIndex % activeAlbumImages.length]
       : undefined;
+  const lbSrc = toFastLightboxSrc(rawLbSrc, 1280);
 
   const totalAssetsCount =
     displayAlbums.length > 0
